@@ -5,6 +5,8 @@ const {
   getConfig,
   updateConfig,
   syncFeed,
+  addReelByLink,
+  parseLink,
   updateFeedItem,
   deleteFeedItem,
 } = require('../controllers/instagramController');
@@ -12,7 +14,9 @@ const {
 // Public route for customer storefront
 router.get('/feed', getFeed);
 
-// Super Admin management routes
+// Super Admin management routes: Add Reel by Link & Manage Feeds
+router.post('/feed', addReelByLink);
+router.post('/parse-link', parseLink);
 router.get('/config', getConfig);
 router.put('/config', updateConfig);
 router.post('/sync', syncFeed);

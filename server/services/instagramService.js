@@ -1,4 +1,5 @@
 const axios = require('axios');
+const mongoose = require('mongoose');
 const InstagramFeed = require('../models/InstagramFeed');
 const InstagramConfig = require('../models/InstagramConfig');
 const Product = require('../models/Product');
@@ -349,4 +350,125 @@ exports.getActiveFeed = async (filterType = 'all', store = 'all', limit = 20) =>
   }
 
   return items;
+};
+
+// Parse any Instagram Reel, Post, or TV URL
+exports.parseInstagramUrl = (url) => {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+
+  // Match /reel/SHORTCODE, /reels/SHORTCODE, /p/SHORTCODE, /tv/SHORTCODE
+  const match = trimmed.match(/(?:instagram\.com\/(?:[a-zA-Z0-9._]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+))/i);
+  const shortcode = match ? match[1] : null;
+
+  const isReel = trimmed.includes('/reel/') || trimmed.includes('/reels/') || trimmed.includes('/tv/');
+  const mediaType = isReel ? 'REEL' : 'IMAGE';
+
+  const cleanShortcode = shortcode || `insta_${Date.now()}`;
+  const permalink = shortcode
+    ? (isReel ? `https://www.instagram.com/reel/${shortcode}/` : `https://www.instagram.com/p/${shortcode}/`)
+    : trimmed;
+  const embedUrl = shortcode
+    ? (isReel ? `https://www.instagram.com/reel/${shortcode}/embed/` : `https://www.instagram.com/p/${shortcode}/embed/captioned/`)
+    : '';
+
+  return {
+    shortcode: cleanShortcode,
+    isReel,
+    mediaType,
+    permalink,
+    embedUrl,
+  };
+};
+
+// Super Admin pastes an Instagram Reel/Post link to store in database
+exports.addReelByLink = async (payload) => {
+  const {
+    link,
+    caption,
+    storeCode = 'AS',
+    handle,
+    videoUrl,
+    thumbnailUrl,
+    mediaUrl,
+    taggedProductId,
+    likesCount,
+    commentsCount,
+    viewsCount,
+    displayOrder,
+    isPinned,
+  } = payload;
+
+  const parsed = exports.parseInstagramUrl(link);
+  if (!parsed && !videoUrl && !mediaUrl) {
+    throw new Error('Please provide a valid Instagram Reel or Post link (e.g. https://www.instagram.com/reel/...)');
+  }
+
+  const shortcode = parsed?.shortcode || `reel_${Date.now()}`;
+  const instagramId = `ig_${shortcode}`;
+  const defaultHandle = storeCode === 'AF' ? 'aaradhya_fabrics' : 'aaradhya_silks_kphb';
+  const effectiveHandle = (handle || defaultHandle).replace(/^@/, '').trim();
+
+  // Link tagged product from catalog
+  let taggedProduct = {};
+  if (taggedProductId) {
+    const isObjectId = mongoose.Types.ObjectId.isValid(taggedProductId);
+    const prod = await Product.findOne(
+      isObjectId
+        ? { $or: [{ _id: taggedProductId }, { productId: taggedProductId }] }
+        : { productId: taggedProductId }
+    );
+    if (prod) {
+      taggedProduct = {
+        productId: prod.productId,
+        name: prod.name,
+        slug: prod.slug || prod._id.toString(),
+        price: prod.price,
+        mrp: prod.mrp || Math.round(prod.price * 1.3),
+        discount: prod.discountPercent || 25,
+        image: prod.image || prod.images?.[0] || '',
+        storeCode: prod.storeCode || storeCode,
+        storeName: (prod.storeCode || storeCode) === 'AF' ? 'Aaradhya Fabrics' : 'Aaradhya Silks',
+        color: prod.color || (storeCode === 'AF' ? 'Artisan Fabric' : 'Heritage Saree'),
+      };
+    }
+  }
+
+  const feedDoc = await InstagramFeed.findOneAndUpdate(
+    { instagramId },
+    {
+      $set: {
+        instagramId,
+        handle: effectiveHandle,
+        mediaType: parsed?.mediaType || (videoUrl ? 'REEL' : 'IMAGE'),
+        isReel: parsed?.isReel !== undefined ? parsed.isReel : Boolean(videoUrl),
+        shortcode,
+        permalink: parsed?.permalink || link,
+        embedUrl: parsed?.embedUrl || (shortcode ? `https://www.instagram.com/reel/${shortcode}/embed/` : ''),
+        videoUrl: videoUrl || (parsed?.isReel ? '/videos/reel1.mp4' : ''),
+        thumbnailUrl:
+          thumbnailUrl ||
+          mediaUrl ||
+          taggedProduct.image ||
+          'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&auto=format&fit=crop&q=85',
+        mediaUrl:
+          mediaUrl ||
+          thumbnailUrl ||
+          taggedProduct.image ||
+          'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1000&auto=format&fit=crop&q=85',
+        caption: caption || `Aaradhya ${storeCode === 'AF' ? 'Fabrics' : 'Silks'} Exclusive Showcase`,
+        hashtags: (caption?.match(/#[a-zA-Z0-9_]+/g) || []).join(' ') || `#${effectiveHandle} #AaradhyaFashion #IndianHandlooms`,
+        taggedProduct,
+        likesCount: Number(likesCount) || Math.floor(Math.random() * 3000) + 1200,
+        commentsCount: Number(commentsCount) || Math.floor(Math.random() * 80) + 20,
+        viewsCount: Number(viewsCount) || (parsed?.isReel ? Math.floor(Math.random() * 60000) + 20000 : 0),
+        displayOrder: Number(displayOrder) || 1,
+        isPinned: Boolean(isPinned),
+        isActive: true,
+      },
+    },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+
+  return feedDoc;
 };

@@ -308,6 +308,70 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
+const emailService = require('../services/emailService');
+const otpStore = new Map(); // email -> { otp, expiresAt, purpose, verified }
+
+// @desc    Send 6-digit Email OTP via Nodemailer
+// @route   POST /api/auth/send-otp
+const sendOtp = async (req, res, next) => {
+  try {
+    const { email, purpose = 'Verification' } = req.body;
+    if (!email || !email.includes('@')) {
+      return sendError(res, 'Please provide a valid email address', 400);
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    otpStore.set(cleanEmail, {
+      otp,
+      purpose,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+      verified: false,
+    });
+
+    const mailRes = await emailService.sendOtpEmail({ to: cleanEmail, otp, purpose });
+    return sendSuccess(
+      res,
+      {
+        email: cleanEmail,
+        sent: mailRes.success,
+        mode: mailRes.mode,
+        ...(mailRes.mode === 'sandbox' ? { devOtp: otp } : {}),
+      },
+      `OTP sent to ${cleanEmail}`
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Verify 6-digit Email OTP
+// @route   POST /api/auth/verify-otp
+const verifyOtp = async (req, res, next) => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || !otp) {
+      return sendError(res, 'Email and OTP are required', 400);
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    const record = otpStore.get(cleanEmail);
+    if (!record) {
+      return sendError(res, 'No OTP requested for this email or OTP expired', 400);
+    }
+    if (Date.now() > record.expiresAt) {
+      otpStore.delete(cleanEmail);
+      return sendError(res, 'OTP has expired. Please request a new one.', 400);
+    }
+    if (String(record.otp) !== String(otp).trim()) {
+      return sendError(res, 'Invalid OTP code', 400);
+    }
+    record.verified = true;
+    otpStore.set(cleanEmail, record);
+    return sendSuccess(res, { verified: true, email: cleanEmail }, 'OTP verified successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
@@ -316,5 +380,7 @@ module.exports = {
   addAddress,
   forgotPassword,
   resetPassword,
+  sendOtp,
+  verifyOtp,
 };
 

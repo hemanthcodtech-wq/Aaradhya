@@ -23,6 +23,16 @@ const instagramFeedSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    shortcode: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    embedUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     mediaUrl: {
       type: String,
       required: true,

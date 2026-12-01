@@ -19,6 +19,8 @@ import {
   Tag,
   Save,
   Check,
+  Link2,
+  Copy,
 } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa6';
 import axiosClient from '../../api/axiosClient';
@@ -44,6 +46,80 @@ const AdminGallery = () => {
   // Tag Product Modal
   const [editingItem, setEditingItem] = useState(null);
   const [selectedProductId, setSelectedProductId] = useState('');
+
+  // Add Reel by Link State (Super Admin copy-pastes Instagram Reel link into MongoDB)
+  const initialReelForm = {
+    link: '',
+    caption: '',
+    storeCode: 'AS',
+    handle: 'aaradhya_silks_kphb',
+    videoUrl: '',
+    thumbnailUrl: '',
+    mediaUrl: '',
+    taggedProductId: '',
+    displayOrder: 1,
+    isPinned: false,
+  };
+  const [showAddReelModal, setShowAddReelModal] = useState(false);
+  const [reelForm, setReelForm] = useState(initialReelForm);
+  const [parsedReel, setParsedReel] = useState(null);
+  const [submittingReel, setSubmittingReel] = useState(false);
+
+  // Helper to parse any Instagram URL client-side
+  const parseInstagramLink = (url) => {
+    if (!url || typeof url !== 'string') return null;
+    const trimmed = url.trim();
+    const match = trimmed.match(/(?:instagram\.com\/(?:[a-zA-Z0-9._]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+))/i);
+    const shortcode = match ? match[1] : null;
+    const isReel = trimmed.includes('/reel/') || trimmed.includes('/reels/') || trimmed.includes('/tv/');
+    return {
+      shortcode: shortcode || '',
+      isReel,
+      mediaType: isReel ? 'REEL' : 'IMAGE',
+      permalink: shortcode
+        ? (isReel ? `https://www.instagram.com/reel/${shortcode}/` : `https://www.instagram.com/p/${shortcode}/`)
+        : trimmed,
+      embedUrl: shortcode
+        ? (isReel ? `https://www.instagram.com/reel/${shortcode}/embed/` : `https://www.instagram.com/p/${shortcode}/embed/captioned/`)
+        : '',
+    };
+  };
+
+  const handleLinkChange = (url) => {
+    const parsed = parseInstagramLink(url);
+    const isFabrics = url.toLowerCase().includes('aaradhya_fabrics') || url.toLowerCase().includes('fabrics');
+    setParsedReel(parsed);
+    setReelForm((prev) => ({
+      ...prev,
+      link: url,
+      storeCode: isFabrics ? 'AF' : prev.storeCode || 'AS',
+      handle: isFabrics ? 'aaradhya_fabrics' : (prev.handle || 'aaradhya_silks_kphb'),
+    }));
+  };
+
+  const handleAddReelSubmit = async (e) => {
+    e.preventDefault();
+    if (!reelForm.link.trim() && !reelForm.videoUrl.trim() && !reelForm.mediaUrl.trim()) {
+      alert('Please paste an Instagram Reel or Post link');
+      return;
+    }
+    setSubmittingReel(true);
+    try {
+      const res = await axiosClient.post('/instagram/feed', reelForm);
+      if (res.success) {
+        setSyncSuccessMessage('Instagram Reel saved successfully to MongoDB database!');
+        setShowAddReelModal(false);
+        setReelForm(initialReelForm);
+        setParsedReel(null);
+        await loadData();
+        setTimeout(() => setSyncSuccessMessage(''), 4000);
+      }
+    } catch (err) {
+      alert(`Save Error: ${err.message || 'Failed to save Reel'}`);
+    } finally {
+      setSubmittingReel(false);
+    }
+  };
 
   // Manual Cloudinary Gallery State
   const [manualImages, setManualImages] = useState([]);
@@ -296,7 +372,7 @@ const AdminGallery = () => {
         </div>
 
         {/* Global Action Buttons */}
-        <div className="d-flex gap-2">
+        <div className="d-flex gap-2 flex-wrap">
           <button
             type="button"
             className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5 rounded-pill px-3"
@@ -311,20 +387,24 @@ const AdminGallery = () => {
               background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
               border: 'none',
             }}
+            onClick={() => {
+              setReelForm(initialReelForm);
+              setParsedReel(null);
+              setShowAddReelModal(true);
+            }}
+          >
+            <Plus size={16} />
+            <span>Add Reel / Post by Link</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-dark btn-sm rounded-pill px-3 py-2 fw-semibold d-flex align-items-center gap-1.5"
             onClick={handleSyncInstagram}
             disabled={syncing}
+            title="Auto-fetch from Instagram Handle"
           >
-            {syncing ? (
-              <>
-                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />
-                <span>Fetching Reels & Posts...</span>
-              </>
-            ) : (
-              <>
-                <RefreshCw size={15} />
-                <span>Sync Instagram Now</span>
-              </>
-            )}
+            <RefreshCw size={14} className={syncing ? 'spinner-border spinner-border-sm' : ''} />
+            <span>{syncing ? 'Syncing...' : 'Sync Handle'}</span>
           </button>
         </div>
       </div>
@@ -735,6 +815,272 @@ const AdminGallery = () => {
                       Cancel
                     </button>
                   </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Add Instagram Reel / Post by Link Modal (Super Admin Copy & Paste) */}
+          {showAddReelModal && (
+            <div
+              className="modal show d-block"
+              tabIndex="-1"
+              style={{ backgroundColor: 'rgba(0,0,0,0.7)', zIndex: 1070 }}
+              onClick={() => setShowAddReelModal(false)}
+            >
+              <div
+                className="modal-dialog modal-dialog-centered modal-lg"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                  <div
+                    className="modal-header border-0 text-white px-4 py-3"
+                    style={{
+                      background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
+                    }}
+                  >
+                    <div className="d-flex align-items-center gap-2">
+                      <FaInstagram size={20} />
+                      <h5 className="modal-title fw-bold mb-0">Add Instagram Reel / Post by Link</h5>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-close btn-close-white"
+                      onClick={() => setShowAddReelModal(false)}
+                    ></button>
+                  </div>
+
+                  <form onSubmit={handleAddReelSubmit}>
+                    <div className="modal-body p-4" style={{ maxHeight: '76vh', overflowY: 'auto' }}>
+                      <div className="alert alert-light border d-flex align-items-center gap-2 py-2 px-3 mb-3 small text-dark rounded-3">
+                        <Sparkles size={16} className="text-danger flex-shrink-0" />
+                        <span>
+                          Copy any reel or post link from <strong>@aaradhya_silks_kphb</strong> or <strong>@aaradhya_fabrics</strong> and paste it below. The system automatically stores it in MongoDB and renders it on the homepage carousel!
+                        </span>
+                      </div>
+
+                      {/* 1. Instagram Link Input */}
+                      <div className="mb-3">
+                        <label className="form-label small fw-bold text-dark mb-1">
+                          Paste Instagram Reel / Post Link <span className="text-danger">*</span>
+                        </label>
+                        <div className="input-group">
+                          <span className="input-group-text bg-light text-muted">
+                            <Link2 size={16} />
+                          </span>
+                          <input
+                            type="url"
+                            className="form-control"
+                            placeholder="e.g. https://www.instagram.com/reel/C8xyz123/ or https://www.instagram.com/p/C8xyz123/"
+                            value={reelForm.link}
+                            onChange={(e) => handleLinkChange(e.target.value)}
+                            required
+                            autoFocus
+                          />
+                        </div>
+                        <small className="text-muted d-block mt-1" style={{ fontSize: '0.74rem' }}>
+                          Supports any Reel, Post, or Video link from Instagram.
+                        </small>
+                      </div>
+
+                      {/* Live Link Parsing & Status Preview */}
+                      {parsedReel && (
+                        <div className="p-3 bg-light rounded-3 border mb-3">
+                          <div className="d-flex align-items-center justify-content-between mb-2">
+                            <span className="badge rounded-pill bg-dark text-white px-2.5 py-1 small d-flex align-items-center gap-1">
+                              {parsedReel.isReel ? <Video size={12} /> : <Camera size={12} />}
+                              {parsedReel.isReel ? 'Detected: Instagram Reel 🎬' : 'Detected: Instagram Post 📸'}
+                            </span>
+                            {parsedReel.shortcode && (
+                              <span className="small text-muted font-monospace" style={{ fontSize: '0.74rem' }}>
+                                Code: <strong>{parsedReel.shortcode}</strong>
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Embed Preview */}
+                          {parsedReel.embedUrl && (
+                            <div className="text-center pt-2 border-top">
+                              <span className="small text-muted d-block mb-1.5 fw-semibold" style={{ fontSize: '0.72rem' }}>
+                                Live Instagram Embed Preview
+                              </span>
+                              <div className="d-flex justify-content-center">
+                                <iframe
+                                  src={parsedReel.embedUrl}
+                                  title="Reel Preview"
+                                  width="340"
+                                  height="380"
+                                  frameBorder="0"
+                                  scrolling="no"
+                                  allowTransparency="true"
+                                  style={{ borderRadius: '12px', border: '1px solid #E5E7EB', backgroundColor: '#FFFFFF' }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="row g-3">
+                        {/* Store Selection */}
+                        <div className="col-md-6">
+                          <label className="form-label small fw-bold text-dark mb-1">
+                            Assign to Store <span className="text-danger">*</span>
+                          </label>
+                          <select
+                            className="form-select form-select-sm"
+                            value={reelForm.storeCode}
+                            onChange={(e) =>
+                              setReelForm({
+                                ...reelForm,
+                                storeCode: e.target.value,
+                                handle: e.target.value === 'AF' ? 'aaradhya_fabrics' : 'aaradhya_silks_kphb',
+                              })
+                            }
+                          >
+                            <option value="AS">Aaradhya Silks (@aaradhya_silks_kphb)</option>
+                            <option value="AF">Aaradhya Fabrics (@aaradhya_fabrics)</option>
+                          </select>
+                        </div>
+
+                        {/* Instagram Handle */}
+                        <div className="col-md-6">
+                          <label className="form-label small fw-bold text-dark mb-1">Instagram Handle</label>
+                          <div className="input-group input-group-sm">
+                            <span className="input-group-text bg-light text-muted">@</span>
+                            <input
+                              type="text"
+                              className="form-control"
+                              value={reelForm.handle}
+                              onChange={(e) => setReelForm({ ...reelForm, handle: e.target.value.replace('@', '') })}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Caption / Title */}
+                        <div className="col-12">
+                          <label className="form-label small fw-bold text-dark mb-1">Reel Title / Caption</label>
+                          <textarea
+                            className="form-control form-control-sm"
+                            rows="2"
+                            placeholder="e.g. Bridal Kanjeevaram Silk Saree Drape Walk ✨ Handcrafted with pure gold zari"
+                            value={reelForm.caption}
+                            onChange={(e) => setReelForm({ ...reelForm, caption: e.target.value })}
+                          />
+                        </div>
+
+                        {/* Tag Catalog Saree / Product */}
+                        <div className="col-12">
+                          <label className="form-label small fw-bold text-dark mb-1">
+                            Tag Saree / Product to This Reel <span className="text-muted fw-normal">(Enables 1-Click Purchase)</span>
+                          </label>
+                          <select
+                            className="form-select form-select-sm"
+                            value={reelForm.taggedProductId}
+                            onChange={(e) => setReelForm({ ...reelForm, taggedProductId: e.target.value })}
+                          >
+                            <option value="">-- None (Or Choose Product to Feature) --</option>
+                            {products.map((p) => (
+                              <option key={p._id} value={p._id || p.productId}>
+                                [{p.storeCode || 'AS'}] {p.productId} — {p.name} (₹{p.price?.toLocaleString()})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Optional Local Video URL */}
+                        <div className="col-md-6">
+                          <label className="form-label small fw-semibold text-dark mb-1">
+                            Video MP4 URL <span className="text-muted fw-normal">(Optional Direct Playback)</span>
+                          </label>
+                          <input
+                            type="text"
+                            className="form-control form-control-sm"
+                            placeholder="e.g. /videos/reel1.mp4"
+                            value={reelForm.videoUrl}
+                            onChange={(e) => setReelForm({ ...reelForm, videoUrl: e.target.value })}
+                          />
+                          <small className="text-muted" style={{ fontSize: '0.7rem' }}>
+                            Leave empty to use Instagram Embed / local video fallback.
+                          </small>
+                        </div>
+
+                        {/* Optional Thumbnail Image URL */}
+                        <div className="col-md-6">
+                          <label className="form-label small fw-semibold text-dark mb-1">
+                            Poster / Thumbnail Image URL <span className="text-muted fw-normal">(Optional)</span>
+                          </label>
+                          <input
+                            type="text"
+                            className="form-control form-control-sm"
+                            placeholder="https://images.unsplash.com/..."
+                            value={reelForm.thumbnailUrl}
+                            onChange={(e) =>
+                              setReelForm({ ...reelForm, thumbnailUrl: e.target.value, mediaUrl: e.target.value })
+                            }
+                          />
+                        </div>
+
+                        {/* Display Order & Pin */}
+                        <div className="col-md-6">
+                          <label className="form-label small fw-semibold text-dark mb-1">Display Order</label>
+                          <input
+                            type="number"
+                            className="form-control form-control-sm"
+                            min="1"
+                            value={reelForm.displayOrder}
+                            onChange={(e) => setReelForm({ ...reelForm, displayOrder: Number(e.target.value) || 1 })}
+                          />
+                        </div>
+
+                        <div className="col-md-6 d-flex align-items-center pt-3">
+                          <div className="form-check form-switch">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              id="pinReelSwitch"
+                              checked={reelForm.isPinned}
+                              onChange={(e) => setReelForm({ ...reelForm, isPinned: e.target.checked })}
+                            />
+                            <label className="form-check-label small fw-bold text-dark" htmlFor="pinReelSwitch">
+                              Pin to Front of Carousel 📌
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="modal-footer bg-light border-top px-4 py-3">
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                        onClick={() => setShowAddReelModal(false)}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="btn btn-sm rounded-pill px-4 text-white fw-bold d-flex align-items-center gap-1.5 shadow"
+                        style={{
+                          background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
+                          border: 'none',
+                        }}
+                        disabled={submittingReel}
+                      >
+                        {submittingReel ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm" role="status" />
+                            <span>Saving to Database...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Check size={16} />
+                            <span>Save Reel to Database</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </form>
                 </div>
               </div>
             </div>

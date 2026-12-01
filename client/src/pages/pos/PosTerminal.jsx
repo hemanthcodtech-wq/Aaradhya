@@ -28,6 +28,7 @@ import {
 import { FaGem, FaScroll } from 'react-icons/fa6';
 import AnimatedFaIcon from '../../components/common/AnimatedFaIcon';
 import axiosClient from '../../api/axiosClient';
+import { useStore } from '../../context/StoreContext';
 
 // Synthetic Web Audio API Sound Generator for POS Hardware Scanners
 const playPosAudioBeep = (type = 'success') => {
@@ -63,6 +64,7 @@ const playPosAudioBeep = (type = 'success') => {
 };
 
 const PosTerminal = () => {
+  const { storesMap } = useStore();
   const [searchParams] = useSearchParams();
   const currentStore = (searchParams.get('store') || 'AS').toUpperCase();
   const isSilks = currentStore === 'AS';
@@ -358,15 +360,18 @@ const PosTerminal = () => {
 
       const res = await axiosClient.post('/pos/bills', payload);
       if (res.success && res.data) {
+        const storeMeta = storesMap?.[currentStore] || {};
         setCompletedBill({
           ...res.data,
           storeCode: currentStore,
-          storeName: isSilks ? 'Aaradhya Silks' : 'Aaradhya Fabrics',
-          address: isSilks
-            ? 'Ground Floor, KPHB Main Road, Phase 1, Kukatpally, Hyderabad - 500072'
-            : '1st Floor, Textile Galleria, KPHB Colony, Hyderabad - 500072',
-          gstin: isSilks ? '36AAAAA1234A1Z5' : '36BBBBB1234B1Z6',
-          phone: isSilks ? '+91 98765 11001' : '+91 98765 11002',
+          storeName: storeMeta.name || (isSilks ? 'Aaradhya Silks' : 'Aaradhya Fabrics'),
+          address:
+            storeMeta.address ||
+            (isSilks
+              ? 'Ground Floor, KPHB Main Road, Phase 1, Kukatpally, Hyderabad - 500072'
+              : '1st Floor, Textile Galleria, KPHB Colony, Hyderabad - 500072'),
+          gstin: storeMeta.gstin || (isSilks ? '36AAAAA1234A1Z5' : '36BBBBB1234B1Z6'),
+          phone: storeMeta.phone || (isSilks ? '7997012655' : '6305013059'),
           cashier: `Counter ${currentStore}-01`,
         });
         setShowPrintModal(true);
@@ -385,7 +390,7 @@ const PosTerminal = () => {
     let receipt = '';
     receipt += `[ESC @]                -- Initialize Printer\n`;
     receipt += `[ESC a 1]              -- Align Center\n`;
-    receipt += `[ESC E 1]AARADHYA SAREES & SILKS[ESC E 0]\n`;
+    receipt += `[ESC E 1]AARADHYA SILKS & FABRICS[ESC E 0]\n`;
     receipt += `${completedBill.storeName.toUpperCase()}\n`;
     receipt += `${completedBill.address}\n`;
     receipt += `GSTIN: ${completedBill.gstin} | Tel: ${completedBill.phone}\n`;

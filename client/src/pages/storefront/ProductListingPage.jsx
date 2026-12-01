@@ -416,7 +416,7 @@ const ProductListingPage = () => {
                 letterSpacing: '0.08em',
               }}
             >
-              AARADHYA SAREES & SILKS
+              AARADHYA SILKS & FABRICS
             </span>
             <h2
               className="fw-bolder mb-0 text-white text-capitalize"

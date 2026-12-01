@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /silks-admin/
+Disallow: /fabrics-admin/
+Disallow: /store-admin/
+Disallow: /pos/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://aaradhya-seven.vercel.app/sitemap.xml

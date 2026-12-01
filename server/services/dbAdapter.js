@@ -110,6 +110,7 @@ class DataStore {
         'stockMovements',
         'coupons',
         'banners',
+        'settings',
       ];
 
       let totalSynced = 0;
@@ -276,12 +277,13 @@ class DataStore {
       throw new Error(`Product ${productId} not found`);
     }
 
-    if (product.stock < quantity) {
-      throw new Error(`Insufficient stock for ${product.name}. Available: ${product.stock}, Requested: ${quantity}`);
+    const qty = Number(quantity);
+    if (product.stock < qty) {
+      throw new Error(`Insufficient stock for ${product.name}. Available: ${product.stock}, Requested: ${qty}`);
     }
 
-    const previousStock = product.stock;
-    const newStock = previousStock - quantity;
+    const previousStock = Number(product.stock);
+    const newStock = Math.round((previousStock - qty) * 100) / 100;
 
     // Update main product stock (writes to MongoDB Atlas)
     this.findByIdAndUpdate('products', productId, { stock: newStock });
@@ -311,8 +313,8 @@ class DataStore {
       throw new Error(`Product ${productId} not found`);
     }
 
-    const previousStock = product.stock;
-    const newStock = previousStock + Number(quantity);
+    const previousStock = Number(product.stock);
+    const newStock = Math.round((previousStock + Number(quantity)) * 100) / 100;
 
     this.findByIdAndUpdate('products', productId, { stock: newStock });
 

@@ -1774,18 +1774,12 @@
   "stores": [
     {
       "_id": "store_silks_001",
-      "address": {
-        "street": "12-A, Silk Weaver Street, Main Road",
-        "city": "Bengaluru",
-        "state": "Karnataka",
-        "pincode": "560001",
-        "country": "India"
-      },
+      "address": "12-A, Silk Weaver Street, Main Road, Bengaluru, Karnataka, 560001",
       "banner": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1200&auto=format&fit=crop&q=80",
       "code": "AS",
       "createdAt": "2026-01-01T00:00:00.000Z",
       "currentCounter": 12,
-      "description": "Exclusive Kanjeevaram pure silk sarees, Banarasi brocades, bridal ensembles and heirloom handwoven silks.",
+      "description": "Pure Kanchipuram & Banarasi Sarees",
       "email": "silks@aaradhya.com",
       "gstin": "29AAAAA0000A1Z5",
       "isActive": true,
@@ -1793,26 +1787,20 @@
       "name": "Aaradhya Silks",
       "orderCounter": 107,
       "pendingSettlement": 45200,
-      "phone": "+91 98765 11001",
+      "phone": "7997012655",
       "prefix": "AS",
       "totalRevenue": 1246320,
-      "updatedAt": "2026-11-20T14:27:46.440Z",
+      "updatedAt": "2026-12-01T03:04:37.465Z",
       "walletBalance": 328450
     },
     {
       "_id": "store_fabrics_002",
-      "address": {
-        "street": "Shop 45, Fashion Textile Market, Commercial Street",
-        "city": "Bengaluru",
-        "state": "Karnataka",
-        "pincode": "560001",
-        "country": "India"
-      },
+      "address": "Shop 45, Fashion Textile Market, Commercial Street, Bengaluru, Karnataka, 560001",
       "banner": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&auto=format&fit=crop&q=80",
       "code": "AF",
       "createdAt": "2026-01-01T00:00:00.000Z",
       "currentCounter": 8,
-      "description": "Artisan block-print cottons, unstitched dress materials, pure linen meterage, brocades & chanderi fabrics.",
+      "description": "Artisan Linen & Running Yardage",
       "email": "fabrics@aaradhya.com",
       "gstin": "29BBBBB1111B2Z6",
       "isActive": true,
@@ -1820,10 +1808,10 @@
       "name": "Aaradhya Fabrics",
       "orderCounter": 100,
       "pendingSettlement": 38100,
-      "phone": "+91 98765 22002",
+      "phone": "6305013059",
       "prefix": "AF",
       "totalRevenue": 982740,
-      "updatedAt": "2026-11-20T14:32:14.097Z",
+      "updatedAt": "2026-12-01T03:04:37.472Z",
       "walletBalance": 264820
     }
   ],
@@ -2011,30 +1999,39 @@
   "settings": [
     {
       "_id": "set_platform_001",
-      "platformName": "AARADHYA – Sarees & Silks",
       "brandTagline": "Pure Silk Sarees & Running Yardage",
-      "officialEmail": "support@aaradhya.com",
-      "phone": "+91 40 2389 4400",
-      "headquarters": "Aaradhya Flagship Hub, Road No. 1, KPHB Colony, Hyderabad - 500072",
-      "razorpayStatus": "Active (Sandbox Verified)",
-      "razorpayKeyId": "rzp_test_mv_demo_key",
-      "gstTaxRate": 5,
       "defaultShippingFee": 99,
       "freeShippingThreshold": 999,
+      "gstTaxRate": 5,
+      "headquarters": "Aaradhya Flagship Hub, Road No. 1, KPHB Colony, Hyderabad - 500072",
+      "officialEmail": "support@aaradhya.com",
+      "phone": "7997012655",
+      "platformName": "AARADHYA – Sarees & Silks",
+      "razorpayKeyId": "rzp_test_mv_demo_key",
+      "razorpayStatus": "Active (Sandbox Verified)",
       "stores": [
         {
           "code": "AS",
           "name": "Aaradhya Silks",
           "specialty": "Pure Kanchipuram & Banarasi Sarees",
-          "prefix": "AS"
+          "prefix": "AS",
+          "phone": "7997012655",
+          "email": "silks@aaradhya.com",
+          "gstin": "29AAAAA0000A1Z5",
+          "address": "12-A, Silk Weaver Street, Main Road, Bengaluru, Karnataka, 560001"
         },
         {
           "code": "AF",
           "name": "Aaradhya Fabrics",
           "specialty": "Artisan Linen & Running Yardage",
-          "prefix": "AF"
+          "prefix": "AF",
+          "phone": "6305013059",
+          "email": "fabrics@aaradhya.com",
+          "gstin": "29BBBBB1111B2Z6",
+          "address": "Shop 45, Fashion Textile Market, Commercial Street, Bengaluru, Karnataka, 560001"
         }
-      ]
+      ],
+      "updatedAt": "2026-12-01T03:04:37.475Z"
     }
   ],
   "storeReturns": [
@@ -2097,6 +2094,45 @@
     }
   ],
   "auditLogs": [
+    {
+      "_id": "aud_1796094277478_1s5b",
+      "action": "SETTINGS_UPDATED",
+      "category": "settings",
+      "details": "Updated platform & store contacts/configuration",
+      "user": {
+        "name": "Aaradhya Super Admin",
+        "email": "admin@aaradhya.com",
+        "role": "super_admin"
+      },
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-01T03:04:37.478Z"
+    },
+    {
+      "_id": "aud_1795707611516_8qns",
+      "action": "PROMOTION_DELETED",
+      "category": "promotion",
+      "details": "Deleted promo code SPECIAL25",
+      "user": {
+        "name": "Aaradhya Super Admin",
+        "email": "admin@aaradhya.com",
+        "role": "super_admin"
+      },
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-11-26T15:40:11.516Z"
+    },
+    {
+      "_id": "aud_1795707602627_0kwo",
+      "action": "PROMOTION_CREATED",
+      "category": "promotion",
+      "details": "Created promo code SPECIAL25 (percentage - ₹/25)",
+      "user": {
+        "name": "Aaradhya Super Admin",
+        "email": "admin@aaradhya.com",
+        "role": "super_admin"
+      },
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-11-26T15:40:02.627Z"
+    },
     {
       "_id": "aud_seed_01",
       "action": "SUPER_ADMIN_LOGIN",

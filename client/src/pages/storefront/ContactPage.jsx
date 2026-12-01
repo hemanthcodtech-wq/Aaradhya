@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { FaGem, FaScroll } from 'react-icons/fa6';
 import AnimatedFaIcon from '../../components/common/AnimatedFaIcon';
+import { useStore } from '../../context/StoreContext';
 
 const InstagramIcon = ({ size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -23,6 +24,13 @@ const InstagramIcon = ({ size = 20 }) => (
 );
 
 const ContactPage = () => {
+  const { platformSettings, storesMap } = useStore();
+  const silksPhone = storesMap?.AS?.phone || '7997012655';
+  const fabricsPhone = storesMap?.AF?.phone || '6305013059';
+  const officialEmail = platformSettings?.officialEmail || 'support@aaradhya.com';
+  const silksEmail = storesMap?.AS?.email;
+  const fabricsEmail = storesMap?.AF?.email;
+
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -81,8 +89,12 @@ const ContactPage = () => {
                 <Phone size={22} />
               </div>
               <h6 className="fw-bold text-dark mb-1">Customer Helpline</h6>
-              <div className="fw-bold small mb-1" style={{ color: '#E90064' }}>+91 98765 43210</div>
-              <div className="text-secondary small">+91 98765 11001</div>
+              <div className="fw-bold small mb-1" style={{ color: '#E90064' }}>
+                Silks: <a href={`tel:${silksPhone}`} className="text-decoration-none" style={{ color: '#E90064' }}>{silksPhone}</a>
+              </div>
+              <div className="fw-semibold text-primary small">
+                Fabrics: <a href={`tel:${fabricsPhone}`} className="text-decoration-none text-primary">{fabricsPhone}</a>
+              </div>
               <div className="text-muted small mt-1" style={{ fontSize: '0.72rem' }}>10:00 AM – 9:30 PM (All Days)</div>
             </div>
           </div>
@@ -97,8 +109,15 @@ const ContactPage = () => {
                 <Mail size={22} />
               </div>
               <h6 className="fw-bold text-dark mb-1">Email Support</h6>
-              <div className="fw-bold small mb-1 text-primary">support@aaradhya.com</div>
-              <div className="text-secondary small">care@aaradhya.com</div>
+              <div className="fw-bold small mb-1 text-primary text-truncate">
+                <a href={`mailto:${officialEmail}`} className="text-decoration-none text-primary">{officialEmail}</a>
+              </div>
+              {silksEmail && silksEmail !== officialEmail && (
+                <div className="text-secondary small text-truncate" style={{ fontSize: '0.74rem' }}>Silks: {silksEmail}</div>
+              )}
+              {fabricsEmail && fabricsEmail !== officialEmail && (
+                <div className="text-secondary small text-truncate" style={{ fontSize: '0.74rem' }}>Fabrics: {fabricsEmail}</div>
+              )}
               <div className="text-muted small mt-1" style={{ fontSize: '0.72rem' }}>Fast response within 2 hours</div>
             </div>
           </div>

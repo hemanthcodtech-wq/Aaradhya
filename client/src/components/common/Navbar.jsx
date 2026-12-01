@@ -27,13 +27,15 @@ import { FaTruckFast, FaTags, FaGem, FaScroll, FaWhatsapp, FaCertificate, FaStor
 import AnimatedFaIcon from './AnimatedFaIcon';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { useStore } from '../../context/StoreContext';
 import axiosClient from '../../api/axiosClient';
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
-  const { totalItemCount } = useCart();
+  const { totalItemCount, availablePromotions = [] } = useCart();
+  const { platformSettings, storesMap } = useStore();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -181,19 +183,41 @@ const Navbar = () => {
                 <span>Free Shipping on Orders Above ₹999</span>
               </span>
               <span className="opacity-50 d-none d-sm-inline">|</span>
-              <span className="d-none d-sm-inline-flex align-items-center gap-1.5 fw-semibold text-truncate">
-                <AnimatedFaIcon icon={FaTags} size={13} color="#B8E000" animation="pulse" />
-                <span>New Arrivals – Up to 50% OFF!</span>
-              </span>
+              {availablePromotions && availablePromotions.length > 0 ? (
+                <span className="d-none d-sm-inline-flex align-items-center gap-1.5 fw-semibold text-truncate">
+                  <AnimatedFaIcon icon={FaTags} size={13} color="#FFE600" animation="pulse" />
+                  <span>
+                    Use Code <strong className="text-white px-1 rounded bg-white bg-opacity-25">{availablePromotions[0].code}</strong> for {availablePromotions[0].badgeText}!
+                  </span>
+                  {availablePromotions[1] && (
+                    <>
+                      <span className="opacity-50 mx-1">|</span>
+                      <span>Code <strong className="text-white px-1 rounded bg-white bg-opacity-25">{availablePromotions[1].code}</strong> ({availablePromotions[1].badgeText})</span>
+                    </>
+                  )}
+                </span>
+              ) : (
+                <span className="d-none d-sm-inline-flex align-items-center gap-1.5 fw-semibold text-truncate">
+                  <AnimatedFaIcon icon={FaTags} size={13} color="#B8E000" animation="pulse" />
+                  <span>New Arrivals – Up to 50% OFF!</span>
+                </span>
+              )}
 
-              {/* Mobile Announcement (Crisp & Animated Fa Icons) */}
-              <span className="d-sm-none text-truncate fw-semibold text-center small d-inline-flex align-items-center justify-content-center gap-1.5" style={{ fontSize: '0.74rem' }}>
-                <AnimatedFaIcon icon={FaTruckFast} size={11} color="#FFFFFF" animation="bounce-subtle" />
-                <span>Free Shipping ₹999+</span>
-                <span className="opacity-50">|</span>
-                <AnimatedFaIcon icon={FaTags} size={11} color="#B8E000" animation="pulse" />
-                <span>Up to 50% OFF</span>
-              </span>
+              {/* Mobile Announcement */}
+              {availablePromotions && availablePromotions.length > 0 ? (
+                <span className="d-sm-none text-truncate fw-semibold text-center small d-inline-flex align-items-center justify-content-center gap-1.5" style={{ fontSize: '0.74rem' }}>
+                  <AnimatedFaIcon icon={FaTags} size={11} color="#FFE600" animation="pulse" />
+                  <span>Code: <strong className="text-white">{availablePromotions[0].code}</strong> ({availablePromotions[0].badgeText})</span>
+                </span>
+              ) : (
+                <span className="d-sm-none text-truncate fw-semibold text-center small d-inline-flex align-items-center justify-content-center gap-1.5" style={{ fontSize: '0.74rem' }}>
+                  <AnimatedFaIcon icon={FaTruckFast} size={11} color="#FFFFFF" animation="bounce-subtle" />
+                  <span>Free Shipping ₹999+</span>
+                  <span className="opacity-50">|</span>
+                  <AnimatedFaIcon icon={FaTags} size={11} color="#B8E000" animation="pulse" />
+                  <span>Up to 50% OFF</span>
+                </span>
+              )}
             </div>
 
             <div className="d-none d-sm-flex align-items-center gap-2 gap-md-3 flex-shrink-0 ms-2">
@@ -258,7 +282,7 @@ const Navbar = () => {
                   AARADHYA
                 </span>
                 <span className="nav-brand-subtitle">
-                  Sarees & Silks
+                  Silks & Fabrics
                 </span>
               </div>
             </Link>
@@ -905,7 +929,7 @@ const Navbar = () => {
           <div className="d-none d-xxl-flex align-items-center gap-3 text-muted small ms-3 flex-shrink-0" style={{ fontSize: '0.78rem' }}>
             <span className="d-flex align-items-center gap-1.5 text-nowrap">
               <Phone size={13} style={{ color: '#E90064' }} />
-              <span>Customer Care: +91 98765 11001</span>
+              <span>Customer Care: {platformSettings?.phone || storesMap?.AS?.phone || '7997012655'}</span>
             </span>
           </div>
         </div>
@@ -942,7 +966,7 @@ const Navbar = () => {
                       AARADHYA
                     </strong>
                     <span className="text-muted fw-bold" style={{ fontSize: '0.58rem', letterSpacing: '0.18em' }}>
-                      SAREES & SILKS
+                      SILKS & FABRICS
                     </span>
                   </div>
                 </Link>

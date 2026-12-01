@@ -70,7 +70,9 @@ app.use('/api/pos', require('./routes/posRoutes'));
 app.use('/api/inventory', require('./routes/inventoryRoutes'));
 app.use('/api/vendor', require('./routes/vendorRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+app.get('/api/settings', require('./controllers/adminController').getPublicSettings);
 app.use('/api/payments', require('./routes/paymentRoutes'));
+app.use('/api/promotions', require('./routes/promotionRoutes'));
 app.use('/api/shipping', require('./routes/shippingRoutes'));
 
 // 404 & Centralized Error Handler

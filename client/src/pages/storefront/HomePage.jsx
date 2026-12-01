@@ -133,15 +133,16 @@ const HomePage = () => {
       <div className="container py-4">
         {/* 2. Explore Categories: One Line Scrollable Compact Square Cards */}
         <section className="mb-4 mb-md-5" id="explore-categories">
-          <div className="d-flex align-items-center justify-content-between mb-2.5 mb-md-3">
+          <div className="position-relative d-flex align-items-center justify-content-center mb-2.5 mb-md-3">
             <motion.div
-              initial={{ opacity: 0, x: -15 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: -6 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
+              transition={{ duration: 0.35 }}
+              className="text-center"
             >
               <h5
-                className="fw-bold mb-0 text-dark"
+                className="fw-bold mb-0 text-dark text-center"
                 style={{
                   fontSize: 'clamp(1.15rem, 2.2vw, 1.45rem)',
                   letterSpacing: '-0.3px',
@@ -153,7 +154,7 @@ const HomePage = () => {
               </h5>
             </motion.div>
 
-            <div className="d-flex align-items-center gap-1.5">
+            <div className="position-absolute end-0 d-flex align-items-center gap-1.5">
               {/* Desktop Scroll Arrow Controls */}
               <button
                 type="button"

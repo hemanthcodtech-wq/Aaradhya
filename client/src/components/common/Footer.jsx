@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ExternalLink,
 } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
 
 const InstagramIcon = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -18,8 +19,13 @@ const InstagramIcon = ({ size = 16 }) => (
 );
 
 const Footer = () => {
+  const { platformSettings, storesMap } = useStore();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+
+  const officialEmail = platformSettings?.officialEmail || 'support@aaradhya.com';
+  const silksPhone = storesMap?.AS?.phone || '7997012655';
+  const fabricsPhone = storesMap?.AF?.phone || '6305013059';
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -63,7 +69,7 @@ const Footer = () => {
                     color: '#17233B',
                   }}
                 >
-                  Sarees & Silks
+                  Silks & Fabrics
                 </span>
               </div>
             </Link>
@@ -128,12 +134,21 @@ const Footer = () => {
             <h6 className="fw-bold mb-3 text-dark" style={{ fontSize: '0.92rem' }}>Get In Touch</h6>
             <div className="d-flex flex-column gap-2 small text-secondary mb-3">
               <div className="d-flex align-items-center gap-2">
-                <Mail size={15} style={{ color: '#E90064' }} />
-                <span className="text-truncate">support@aaradhya.com</span>
+                <Mail size={15} className="flex-shrink-0" style={{ color: '#E90064' }} />
+                <a href={`mailto:${officialEmail}`} className="text-secondary text-decoration-none text-truncate hover-underline" title={officialEmail}>
+                  {officialEmail}
+                </a>
               </div>
-              <div className="d-flex align-items-center gap-2">
-                <Phone size={15} style={{ color: '#E90064' }} />
-                <span>+91 98765 43210</span>
+              <div className="d-flex align-items-start gap-2">
+                <Phone size={15} className="flex-shrink-0 mt-0.5" style={{ color: '#E90064' }} />
+                <div className="d-flex flex-column" style={{ fontSize: '0.8rem', lineHeight: 1.35 }}>
+                  <a href={`tel:${silksPhone}`} className="text-secondary text-decoration-none hover-underline">
+                    <strong className="text-dark">Silks:</strong> {silksPhone}
+                  </a>
+                  <a href={`tel:${fabricsPhone}`} className="text-secondary text-decoration-none hover-underline">
+                    <strong className="text-dark">Fabrics:</strong> {fabricsPhone}
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -216,7 +231,7 @@ const Footer = () => {
         {/* 6. Copyright Bottom Bar */}
         <div className="border-top mt-4 pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted" style={{ borderColor: '#F0E7ED', fontSize: '0.78rem' }}>
           <div>
-            © {new Date().getFullYear()} <strong>AARADHYA – Sarees & Silks</strong>. All Rights Reserved.
+            © {new Date().getFullYear()} <strong>AARADHYA – Silks & Fabrics</strong>. All Rights Reserved.
           </div>
           <div>
             Made with <span style={{ color: '#E90064' }}>❤️</span> in India

@@ -501,6 +501,15 @@ header.sticky-top {
   cursor: pointer;
 }
 
+/* Utility: Hidden Scrollbars */
+.scrollbar-hidden {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none !important;
+}
+
 .product-card:hover .quick-view-overlay {
   opacity: 1;
   pointer-events: auto;
@@ -1803,6 +1812,19 @@ header.sticky-top {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  justify-content: flex-start;
+}
+
+@supports (justify-content: safe center) {
+  .category-home-scroll-track {
+    justify-content: safe center;
+  }
+}
+
+@media (min-width: 1200px) {
+  .category-home-scroll-track {
+    justify-content: center;
+  }
 }
 
 .category-home-scroll-track::-webkit-scrollbar {
@@ -1813,6 +1835,15 @@ header.sticky-top {
   flex: 0 0 clamp(98px, 11vw, 122px);
   max-width: 125px;
   scroll-snap-align: start;
+}
+
+@media (min-width: 1200px) {
+  .category-home-square-item:first-child {
+    margin-left: auto;
+  }
+  .category-home-square-item:last-child {
+    margin-right: auto;
+  }
 }
 
 .category-home-square-card {

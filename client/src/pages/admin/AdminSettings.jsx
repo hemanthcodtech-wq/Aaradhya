@@ -15,12 +15,15 @@ import {
   Lock,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
+import { useStore } from '../../context/StoreContext';
 
 const AdminSettings = () => {
+  const { refreshStoreSettings } = useStore();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [applyEmailToStores, setApplyEmailToStores] = useState(false);
 
   const fetchSettings = async () => {
     setLoading(true);
@@ -40,13 +43,43 @@ const AdminSettings = () => {
     fetchSettings();
   }, []);
 
+  const handleStoreFieldChange = (storeCode, field, value) => {
+    setSettings((prev) => {
+      const currentStores = Array.isArray(prev?.stores) ? prev.stores : [];
+      const exists = currentStores.some((s) => (s.code || '').toUpperCase() === storeCode);
+      const updatedStores = exists
+        ? currentStores.map((s) =>
+            (s.code || '').toUpperCase() === storeCode ? { ...s, [field]: value } : s
+          )
+        : [...currentStores, { code: storeCode, [field]: value }];
+      return { ...prev, stores: updatedStores };
+    });
+  };
+
+  const handleSyncOfficialEmailToStores = () => {
+    if (!settings?.officialEmail) return;
+    const cleanEmail = settings.officialEmail.trim();
+    setSettings((prev) => ({
+      ...prev,
+      stores: (prev.stores || []).map((s) => ({ ...s, email: cleanEmail })),
+    }));
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
     setSaveSuccess(false);
     try {
-      const res = await axiosClient.put('/admin/settings', settings);
+      const res = await axiosClient.put('/admin/settings', {
+        ...settings,
+        applyEmailToStores,
+      });
       if (res.success) {
+        if (res.data) {
+          setSettings(res.data);
+        }
+        setApplyEmailToStores(false);
+        await refreshStoreSettings();
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);
       }
@@ -146,22 +179,50 @@ const AdminSettings = () => {
 
               <div className="row g-2 mb-3">
                 <div className="col-6">
-                  <label className="form-label small fw-semibold text-muted">Official Email</label>
+                  <div className="d-flex justify-content-between align-items-center mb-1">
+                    <label className="form-label small fw-semibold text-muted mb-0">Official Platform Email</label>
+                    <button
+                      type="button"
+                      onClick={handleSyncOfficialEmailToStores}
+                      className="btn btn-link p-0 text-decoration-none fw-semibold"
+                      style={{ fontSize: '0.7rem', color: '#E90064' }}
+                      title="Copy this email to both Aaradhya Silks and Aaradhya Fabrics stores"
+                    >
+                      Apply to Both Stores
+                    </button>
+                  </div>
                   <input
                     type="email"
                     className="form-control form-control-sm"
+                    placeholder="Enter new official email..."
                     value={settings.officialEmail || ''}
                     onChange={(e) => setSettings({ ...settings, officialEmail: e.target.value })}
                   />
+                  <div className="form-check mt-1">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="applyEmailToStoresCheck"
+                      checked={applyEmailToStores}
+                      onChange={(e) => setApplyEmailToStores(e.target.checked)}
+                    />
+                    <label className="form-check-label text-muted" htmlFor="applyEmailToStoresCheck" style={{ fontSize: '0.72rem' }}>
+                      Sync official email to AS &amp; AF on save
+                    </label>
+                  </div>
                 </div>
                 <div className="col-6">
-                  <label className="form-label small fw-semibold text-muted">Customer Support Phone</label>
+                  <label className="form-label small fw-semibold text-muted">Primary Helpline Phone</label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
+                    placeholder="e.g. 7997012655"
                     value={settings.phone || ''}
                     onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
                   />
+                  <div className="text-muted mt-1" style={{ fontSize: '0.7rem' }}>
+                    Shown in Header &amp; Primary Helpline
+                  </div>
                 </div>
               </div>
 
@@ -240,57 +301,219 @@ const AdminSettings = () => {
             </div>
           </div>
 
-          {/* Section C: Independent Store Branches Configuration */}
+          {/* Section C: Independent Store Branches Configuration (Editable Contacts & Emails) */}
           <div className="col-12">
             <div className="admin-card mb-4">
-              <h5 className="fw-bold mb-3 d-flex align-items-center gap-2" style={{ color: '#17233B' }}>
-                <Store size={18} className="text-info" /> Multi-Store Branches (Aaradhya Silks &amp; Fabrics)
-              </h5>
+              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h5 className="fw-bold mb-0 d-flex align-items-center gap-2" style={{ color: '#17233B' }}>
+                  <Store size={18} className="text-info" /> Store Contacts &amp; Branch Configuration (Aaradhya Silks &amp; Fabrics)
+                </h5>
+                <span className="text-muted small">
+                  Updates here immediately reflect across Storefront, Contact Page, Footer, Navbar &amp; POS Bills.
+                </span>
+              </div>
 
               <div className="row g-3">
-                {/* Store AS */}
-                <div className="col-12 col-md-6">
-                  <div className="p-3 rounded-3 border" style={{ backgroundColor: '#FFF9FB', borderColor: '#FFD6E5' }}>
-                    <div className="d-flex align-items-center gap-2 mb-2">
-                      <span className="badge px-2.5 py-1 text-white fw-bold" style={{ backgroundColor: '#E90064' }}>
-                        STORE CODE: AS
-                      </span>
-                      <h6 className="fw-bold mb-0" style={{ color: '#17233B' }}>
-                        Aaradhya Silks
-                      </h6>
-                    </div>
-                    <p className="small text-muted mb-2">
-                      Specialty: Pure Kanchipuram, Banarasi, and Pochampally Handloom Silk Sarees.
-                    </p>
-                    <div className="small text-muted">
-                      <div>Default SKU Prefix: <strong className="font-monospace">AS-SILK-</strong></div>
-                      <div>POS Counter Terminal: <strong className="text-success">Online &amp; Active</strong></div>
-                      <div>GSTIN: <strong className="font-monospace">36AARAS8921B1Z4</strong></div>
-                    </div>
-                  </div>
-                </div>
+                {(() => {
+                  const silksStore =
+                    (settings.stores || []).find((s) => (s.code || '').toUpperCase() === 'AS') || {
+                      code: 'AS',
+                      name: 'Aaradhya Silks',
+                      phone: '7997012655',
+                      email: 'silks@aaradhya.com',
+                      gstin: '36AARAS8921B1Z4',
+                      specialty: 'Pure Kanchipuram, Banarasi, and Pochampally Handloom Silk Sarees.',
+                      address: 'Ground Floor, KPHB Main Road, Phase 1, Kukatpally, Hyderabad - 500072',
+                    };
+                  const fabricsStore =
+                    (settings.stores || []).find((s) => (s.code || '').toUpperCase() === 'AF') || {
+                      code: 'AF',
+                      name: 'Aaradhya Fabrics',
+                      phone: '6305013059',
+                      email: 'fabrics@aaradhya.com',
+                      gstin: '36AARAF7293C2Z8',
+                      specialty: 'Artisan Linen, Hand Block Print, and Running Yardage Fabrics.',
+                      address: '1st Floor, Textile Galleria, KPHB Colony, Hyderabad - 500072',
+                    };
 
-                {/* Store AF */}
-                <div className="col-12 col-md-6">
-                  <div className="p-3 rounded-3 border" style={{ backgroundColor: '#F7FAFF', borderColor: '#BFDBFE' }}>
-                    <div className="d-flex align-items-center gap-2 mb-2">
-                      <span className="badge px-2.5 py-1 text-white fw-bold" style={{ backgroundColor: '#087CE5' }}>
-                        STORE CODE: AF
-                      </span>
-                      <h6 className="fw-bold mb-0" style={{ color: '#17233B' }}>
-                        Aaradhya Fabrics
-                      </h6>
-                    </div>
-                    <p className="small text-muted mb-2">
-                      Specialty: Artisan Linen, Hand Block Print, and Running Yardage Fabrics.
-                    </p>
-                    <div className="small text-muted">
-                      <div>Default SKU Prefix: <strong className="font-monospace">AF-FAB-</strong></div>
-                      <div>POS Counter Terminal: <strong className="text-success">Online &amp; Active</strong></div>
-                      <div>GSTIN: <strong className="font-monospace">36AARAF7293C2Z8</strong></div>
-                    </div>
-                  </div>
-                </div>
+                  return (
+                    <>
+                      {/* Store AS */}
+                      <div className="col-12 col-md-6">
+                        <div className="p-3 rounded-3 border h-100" style={{ backgroundColor: '#FFF9FB', borderColor: '#FFD6E5' }}>
+                          <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <div className="d-flex align-items-center gap-2">
+                              <span className="badge px-2.5 py-1 text-white fw-bold" style={{ backgroundColor: '#E90064' }}>
+                                STORE CODE: AS
+                              </span>
+                              <h6 className="fw-bold mb-0" style={{ color: '#17233B' }}>
+                                {silksStore.name || 'Aaradhya Silks'}
+                              </h6>
+                            </div>
+                            <span className="badge bg-success-subtle text-success border border-success" style={{ fontSize: '0.68rem' }}>
+                              POS Active
+                            </span>
+                          </div>
+
+                          <div className="row g-2 mb-2">
+                            <div className="col-sm-6">
+                              <label className="form-label small fw-semibold text-muted mb-1">
+                                <Phone size={12} className="me-1 text-danger" /> Silks Contact Number
+                              </label>
+                              <input
+                                type="text"
+                                className="form-control form-control-sm fw-semibold"
+                                placeholder="e.g. 7997012655"
+                                value={silksStore.phone || ''}
+                                onChange={(e) => handleStoreFieldChange('AS', 'phone', e.target.value)}
+                              />
+                            </div>
+                            <div className="col-sm-6">
+                              <label className="form-label small fw-semibold text-muted mb-1">
+                                <Mail size={12} className="me-1 text-danger" /> Silks Store Email
+                              </label>
+                              <input
+                                type="email"
+                                className="form-control form-control-sm"
+                                placeholder="e.g. silks@aaradhya.com"
+                                value={silksStore.email || ''}
+                                onChange={(e) => handleStoreFieldChange('AS', 'email', e.target.value)}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="row g-2 mb-2">
+                            <div className="col-sm-6">
+                              <label className="form-label small fw-semibold text-muted mb-1">Store Display Name</label>
+                              <input
+                                type="text"
+                                className="form-control form-control-sm"
+                                value={silksStore.name || ''}
+                                onChange={(e) => handleStoreFieldChange('AS', 'name', e.target.value)}
+                              />
+                            </div>
+                            <div className="col-sm-6">
+                              <label className="form-label small fw-semibold text-muted mb-1">GSTIN</label>
+                              <input
+                                type="text"
+                                className="form-control form-control-sm font-monospace"
+                                value={silksStore.gstin || ''}
+                                onChange={(e) => handleStoreFieldChange('AS', 'gstin', e.target.value)}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="mb-2">
+                            <label className="form-label small fw-semibold text-muted mb-1">Specialty / Tagline</label>
+                            <input
+                              type="text"
+                              className="form-control form-control-sm"
+                              value={silksStore.specialty || ''}
+                              onChange={(e) => handleStoreFieldChange('AS', 'specialty', e.target.value)}
+                            />
+                          </div>
+
+                          <div>
+                            <label className="form-label small fw-semibold text-muted mb-1">Branch Address</label>
+                            <textarea
+                              rows="2"
+                              className="form-control form-control-sm"
+                              value={typeof silksStore.address === 'string' ? silksStore.address : ''}
+                              onChange={(e) => handleStoreFieldChange('AS', 'address', e.target.value)}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Store AF */}
+                      <div className="col-12 col-md-6">
+                        <div className="p-3 rounded-3 border h-100" style={{ backgroundColor: '#F7FAFF', borderColor: '#BFDBFE' }}>
+                          <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <div className="d-flex align-items-center gap-2">
+                              <span className="badge px-2.5 py-1 text-white fw-bold" style={{ backgroundColor: '#087CE5' }}>
+                                STORE CODE: AF
+                              </span>
+                              <h6 className="fw-bold mb-0" style={{ color: '#17233B' }}>
+                                {fabricsStore.name || 'Aaradhya Fabrics'}
+                              </h6>
+                            </div>
+                            <span className="badge bg-success-subtle text-success border border-success" style={{ fontSize: '0.68rem' }}>
+                              POS Active
+                            </span>
+                          </div>
+
+                          <div className="row g-2 mb-2">
+                            <div className="col-sm-6">
+                              <label className="form-label small fw-semibold text-muted mb-1">
+                                <Phone size={12} className="me-1 text-primary" /> Fabrics Contact Number
+                              </label>
+                              <input
+                                type="text"
+                                className="form-control form-control-sm fw-semibold"
+                                placeholder="e.g. 6305013059"
+                                value={fabricsStore.phone || ''}
+                                onChange={(e) => handleStoreFieldChange('AF', 'phone', e.target.value)}
+                              />
+                            </div>
+                            <div className="col-sm-6">
+                              <label className="form-label small fw-semibold text-muted mb-1">
+                                <Mail size={12} className="me-1 text-primary" /> Fabrics Store Email
+                              </label>
+                              <input
+                                type="email"
+                                className="form-control form-control-sm"
+                                placeholder="e.g. fabrics@aaradhya.com"
+                                value={fabricsStore.email || ''}
+                                onChange={(e) => handleStoreFieldChange('AF', 'email', e.target.value)}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="row g-2 mb-2">
+                            <div className="col-sm-6">
+                              <label className="form-label small fw-semibold text-muted mb-1">Store Display Name</label>
+                              <input
+                                type="text"
+                                className="form-control form-control-sm"
+                                value={fabricsStore.name || ''}
+                                onChange={(e) => handleStoreFieldChange('AF', 'name', e.target.value)}
+                              />
+                            </div>
+                            <div className="col-sm-6">
+                              <label className="form-label small fw-semibold text-muted mb-1">GSTIN</label>
+                              <input
+                                type="text"
+                                className="form-control form-control-sm font-monospace"
+                                value={fabricsStore.gstin || ''}
+                                onChange={(e) => handleStoreFieldChange('AF', 'gstin', e.target.value)}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="mb-2">
+                            <label className="form-label small fw-semibold text-muted mb-1">Specialty / Tagline</label>
+                            <input
+                              type="text"
+                              className="form-control form-control-sm"
+                              value={fabricsStore.specialty || ''}
+                              onChange={(e) => handleStoreFieldChange('AF', 'specialty', e.target.value)}
+                            />
+                          </div>
+
+                          <div>
+                            <label className="form-label small fw-semibold text-muted mb-1">Branch Address</label>
+                            <textarea
+                              rows="2"
+                              className="form-control form-control-sm"
+                              value={typeof fabricsStore.address === 'string' ? fabricsStore.address : ''}
+                              onChange={(e) => handleStoreFieldChange('AF', 'address', e.target.value)}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>

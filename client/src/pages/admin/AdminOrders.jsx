@@ -24,8 +24,10 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
+import { useStore } from '../../context/StoreContext';
 
 const AdminOrders = () => {
+  const { platformSettings } = useStore();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -674,7 +676,7 @@ const AdminOrders = () => {
                     <div className="text-muted small" style={{ fontSize: '0.72rem', lineHeight: 1.3 }}>
                       Road No. 1, KPHB Colony, Hyderabad - 500072<br />
                       GSTIN: <strong className="font-monospace text-dark">36AARAS8921B1Z4</strong><br />
-                      Support: support@aaradhya.com &bull; +91 40 2389 4400
+                      Support: {platformSettings?.officialEmail || 'support@aaradhya.com'} &bull; {platformSettings?.phone || '7997012655'}
                     </div>
                   </div>
 

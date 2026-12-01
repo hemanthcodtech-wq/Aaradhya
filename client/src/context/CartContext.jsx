@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
+import axiosClient from '../api/axiosClient';
 
 const CartContext = createContext(null);
 
@@ -18,8 +19,29 @@ export const CartProvider = ({ children }) => {
   });
 
   const [coupon, setCoupon] = useState(null);
+  const [availablePromotions, setAvailablePromotions] = useState([]);
+  const [promotionsLoading, setPromotionsLoading] = useState(false);
   const [deliveryPincode, setDeliveryPincode] = useState('201309');
   const [deliverySpeed, setDeliverySpeed] = useState('standard'); // 'standard' | 'express'
+
+  // Fetch active promo codes for storefront customers
+  const fetchPromotions = async () => {
+    setPromotionsLoading(true);
+    try {
+      const res = await axiosClient.get('/promotions');
+      if (res.success && Array.isArray(res.data)) {
+        setAvailablePromotions(res.data);
+      }
+    } catch (e) {
+      console.warn('Could not load promotions:', e);
+    } finally {
+      setPromotionsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPromotions();
+  }, []);
 
   // If user is not logged in, cart must be empty and cleared from storage
   useEffect(() => {
@@ -56,11 +78,13 @@ export const CartProvider = ({ children }) => {
       const itemImage = variant?.image || (product.images && product.images[0]) || product.image || '';
       const itemSku = variant?.sku || product.sku || '';
       const maxStock = (product.stock !== undefined && product.stock !== null && Number(product.stock) > 0) ? Number(product.stock) : 99;
-      const addQty = Math.max(1, Math.min(Number(quantity) || 1, maxStock));
+      const isMeter = product.unit === 'mtrs' || (product.storeCode || '').toUpperCase() === 'AF' || (product.productId || '').startsWith('AF-');
+      const minQty = isMeter ? 0.5 : 1;
+      const addQty = Math.round(Math.max(minQty, Math.min(Number(quantity) || minQty, maxStock)) * 100) / 100;
 
       if (existingIndex > -1) {
         const updated = [...prevItems];
-        const newQty = Math.min(updated[existingIndex].quantity + addQty, maxStock);
+        const newQty = Math.round(Math.min(updated[existingIndex].quantity + addQty, maxStock) * 100) / 100;
         updated[existingIndex] = {
           ...updated[existingIndex],
           quantity: newQty,
@@ -82,6 +106,7 @@ export const CartProvider = ({ children }) => {
             vendor: product.vendor,
             storeCode: product.storeCode,
             storeName: product.storeName,
+            unit: isMeter ? 'mtrs' : 'pcs',
             quantity: addQty,
           },
         ];
@@ -92,7 +117,8 @@ export const CartProvider = ({ children }) => {
 
   const updateQuantity = (productId, newQty, variantId = null) => {
     if (!user) return;
-    if (newQty <= 0) {
+    const roundedQty = Math.round(Number(newQty) * 100) / 100;
+    if (roundedQty <= 0) {
       removeFromCart(productId, variantId);
       return;
     }
@@ -100,7 +126,7 @@ export const CartProvider = ({ children }) => {
       prev.map((item) => {
         if (item.product._id === productId && item.variantId === variantId) {
           const maxStock = item.product.stock || 99;
-          return { ...item, quantity: Math.min(newQty, maxStock) };
+          return { ...item, quantity: Math.round(Math.min(roundedQty, maxStock) * 100) / 100 };
         }
         return item;
       })
@@ -136,16 +162,24 @@ export const CartProvider = ({ children }) => {
     shippingFee += 99;
   }
 
-  // Coupon discount
+  // Coupon discount computation
   let discountAmount = 0;
   if (coupon && subtotal >= (coupon.minPurchaseAmount || 0)) {
-    if (coupon.discountType === 'percentage') {
-      discountAmount = (subtotal * coupon.discountValue) / 100;
-      if (coupon.maxDiscountAmount) {
-        discountAmount = Math.min(discountAmount, coupon.maxDiscountAmount);
+    const val = Number(coupon.discountValue) || 0;
+    if (coupon.discountType === 'percentage' || coupon.discountType === 'category') {
+      discountAmount = (subtotal * val) / 100;
+      if (coupon.maxDiscountAmount && coupon.maxDiscountAmount > 0) {
+        discountAmount = Math.min(discountAmount, Number(coupon.maxDiscountAmount));
       }
+    } else if (coupon.discountType === 'fixed' || coupon.discountType === 'both_stores') {
+      discountAmount = Math.min(subtotal, val);
+    } else if (coupon.discountType === 'free_shipping') {
+      discountAmount = 99; // Standard shipping waiver
+    } else if (coupon.discountType === 'combo') {
+      discountAmount = Math.max(0, subtotal - val);
+      if (discountAmount === 0 && subtotal >= val) discountAmount = 500;
     } else {
-      discountAmount = coupon.discountValue;
+      discountAmount = (subtotal * val) / 100;
     }
     discountAmount = Math.round(discountAmount * 100) / 100;
   }
@@ -153,34 +187,37 @@ export const CartProvider = ({ children }) => {
   const totalAmount = Math.max(0, Math.round((subtotal + taxAmount + shippingFee - discountAmount) * 100) / 100);
   const totalItemCount = user ? effectiveCartItems.reduce((acc, item) => acc + item.quantity, 0) : 0;
 
-  const applyCoupon = (code) => {
+  const applyCoupon = async (code) => {
     if (!user) return { success: false, message: 'Please sign in first' };
-    const uppercase = code.trim().toUpperCase();
-    if (uppercase === 'WELCOME10') {
-      setCoupon({
-        code: 'WELCOME10',
-        description: '10% Instant Off on First Order',
-        discountType: 'percentage',
-        discountValue: 10,
-        minPurchaseAmount: 999,
-        maxDiscountAmount: 500,
+    if (!code || typeof code !== 'string' || !code.trim()) {
+      return { success: false, message: 'Please enter a coupon code' };
+    }
+
+    const cleanCode = code.trim().toUpperCase();
+
+    try {
+      const res = await axiosClient.post('/promotions/validate', {
+        code: cleanCode,
+        subtotal,
+        items: effectiveCartItems,
       });
-      return { success: true, message: 'Coupon WELCOME10 applied!' };
-    } else if (uppercase === 'FESTIVE20') {
-      if (subtotal < 2999) {
-        return { success: false, message: 'Minimum cart value of ₹2,999 required for FESTIVE20' };
+
+      if (res.success && res.data && res.data.valid) {
+        setCoupon({
+          ...res.data.coupon,
+          discountAmount: res.data.discountAmount,
+        });
+        return {
+          success: true,
+          message: res.message || `Coupon '${cleanCode}' applied successfully!`,
+          discountAmount: res.data.discountAmount,
+        };
+      } else {
+        return { success: false, message: res.message || 'Invalid coupon code' };
       }
-      setCoupon({
-        code: 'FESTIVE20',
-        description: '20% Mega Festive Off',
-        discountType: 'percentage',
-        discountValue: 20,
-        minPurchaseAmount: 2999,
-        maxDiscountAmount: 1500,
-      });
-      return { success: true, message: 'Coupon FESTIVE20 applied!' };
-    } else {
-      return { success: false, message: 'Invalid or expired coupon code' };
+    } catch (err) {
+      const errMsg = err.response?.data?.message || err.message || 'Invalid or expired coupon code';
+      return { success: false, message: errMsg };
     }
   };
 
@@ -199,6 +236,9 @@ export const CartProvider = ({ children }) => {
         discountAmount,
         totalAmount,
         coupon,
+        availablePromotions,
+        promotionsLoading,
+        fetchPromotions,
         deliveryPincode,
         deliverySpeed,
         setDeliveryPincode,

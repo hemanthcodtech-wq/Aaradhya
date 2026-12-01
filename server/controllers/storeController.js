@@ -50,6 +50,25 @@ const updateStore = async (req, res, next) => {
       return sendError(res, `Store ${code} not found`, 404);
     }
     const updated = store.findByIdAndUpdate('stores', storeRecord._id, req.body);
+
+    // Keep platform settings stores array synchronized when store-level settings change
+    const settingsList = store.getCollection('settings') || [];
+    if (settingsList[0] && Array.isArray(settingsList[0].stores)) {
+      const nextStores = settingsList[0].stores.map((s) => {
+        if ((s.code || '').toUpperCase() === storeCodeUpper) {
+          return {
+            ...s,
+            name: updated.name || s.name,
+            phone: updated.phone || s.phone,
+            email: updated.email || s.email,
+            gstin: updated.gstin || s.gstin,
+          };
+        }
+        return s;
+      });
+      store.findByIdAndUpdate('settings', settingsList[0]._id, { stores: nextStores });
+    }
+
     return sendSuccess(res, updated, 'Store updated successfully');
   } catch (err) {
     next(err);

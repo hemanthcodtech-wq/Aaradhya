@@ -38,18 +38,24 @@ const StoreSettings = () => {
     fetchSettings();
   }, [store.activeStore]);
 
+  const formatAddr = (addr) => {
+    if (!addr) return store.address;
+    if (typeof addr === 'string') return addr;
+    return [addr.street, addr.city, addr.state, addr.pincode].filter(Boolean).join(', ') || store.address;
+  };
+
   const fetchSettings = async () => {
     setLoading(true);
     try {
       const res = await axiosClient.get(`/stores/${store.activeStore}`);
-      if (res.data?.success && res.data.data) {
-        const d = res.data.data;
+      const d = res?.data || res;
+      if (res?.success && d) {
         setFormData({
           name: d.name || store.storeName,
-          tagline: d.tagline || store.tagline,
+          tagline: d.tagline || d.description || store.tagline,
           phone: d.phone || store.phone,
           email: d.email || store.email,
-          address: d.address || store.address,
+          address: formatAddr(d.address),
           gstin: d.gstin || store.gstin,
           invoicePrefix: `${store.storeCode}-`,
           defaultLowStockThreshold: d.defaultLowStockThreshold || (store.isSilks ? 5 : 20),
@@ -69,6 +75,9 @@ const StoreSettings = () => {
     setSaving(true);
     try {
       await axiosClient.put(`/stores/${store.activeStore}`, formData);
+      if (store.refreshStoreSettings) {
+        await store.refreshStoreSettings();
+      }
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch {

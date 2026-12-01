@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, CheckCircle, Send } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
 
 export const AboutUsPage = () => (
   <div className="container py-5">
@@ -21,8 +22,14 @@ export const AboutUsPage = () => (
 );
 
 export const ContactUsPage = () => {
+  const { platformSettings, storesMap } = useStore();
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+
+  const silksPhone = storesMap?.AS?.phone || '7997012655';
+  const fabricsPhone = storesMap?.AF?.phone || '6305013059';
+  const officialEmail = platformSettings?.officialEmail || 'support@aaradhya.com';
+  const headquarters = platformSettings?.headquarters || 'Aaradhya Flagship Hub, Road No. 1, KPHB Colony, Hyderabad - 500072';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -42,8 +49,8 @@ export const ContactUsPage = () => {
               <div className="d-flex align-items-center gap-3">
                 <div className="rounded-circle bg-light p-2 text-success"><Phone size={18} /></div>
                 <div>
-                  <div className="fw-bold">Helpline (Toll-Free)</div>
-                  <div className="text-muted">+91 98765 43210 (9 AM - 9 PM)</div>
+                  <div className="fw-bold">Helpline (Silks &amp; Fabrics)</div>
+                  <div className="text-muted">Silks: {silksPhone} &bull; Fabrics: {fabricsPhone}</div>
                 </div>
               </div>
 
@@ -51,7 +58,7 @@ export const ContactUsPage = () => {
                 <div className="rounded-circle bg-light p-2 text-success"><Mail size={18} /></div>
                 <div>
                   <div className="fw-bold">Email Support</div>
-                  <div className="text-muted">support@shopmart.com</div>
+                  <div className="text-muted">{officialEmail}</div>
                 </div>
               </div>
 
@@ -59,7 +66,7 @@ export const ContactUsPage = () => {
                 <div className="rounded-circle bg-light p-2 text-success"><MapPin size={18} /></div>
                 <div>
                   <div className="fw-bold">Headquarters</div>
-                  <div className="text-muted">Tower 4, Tech Boulevard, Sector 127, Noida, Uttar Pradesh, India</div>
+                  <div className="text-muted">{headquarters}</div>
                 </div>
               </div>
             </div>

@@ -84,6 +84,19 @@ const productSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    unit: {
+      type: String,
+      enum: ['pcs', 'mtrs'],
+      default: 'pcs',
+    },
+    minOrderQty: {
+      type: Number,
+      default: 1,
+    },
+    qtyStep: {
+      type: Number,
+      default: 1,
+    },
     hsnCode: {
       type: String,
       default: '5007',

@@ -44,6 +44,7 @@ const LookbookGallery = () => {
   const [likedMap, setLikedMap] = useState({});
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const [isVideoPlaying, setIsVideoPlaying] = useState(true);
+  const [viewInstagramEmbed, setViewInstagramEmbed] = useState(false);
 
   const carouselRef = useRef(null);
   const videoRef = useRef(null);
@@ -280,7 +281,7 @@ const LookbookGallery = () => {
                 onClick={() => setActiveType('reels')}
               >
                 <Video size={12} />
-                <span>Reels 🎬</span>
+                <span>Reels</span>
               </button>
               <button
                 type="button"
@@ -288,7 +289,7 @@ const LookbookGallery = () => {
                 onClick={() => setActiveType('photos')}
               >
                 <Camera size={12} />
-                <span>Posts 📸</span>
+                <span>Posts</span>
               </button>
             </div>
           </div>
@@ -338,15 +339,15 @@ const LookbookGallery = () => {
         {/* 2. BUTTER-SMOOTH AUTO-SCROLLING HORIZONTAL CAROUSEL */}
         <div
           ref={carouselRef}
-          className="d-flex gap-3 overflow-hidden py-2 position-relative"
+          className="d-flex gap-3 overflow-x-auto scrollbar-hidden py-2 position-relative"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           onTouchStart={() => setIsHovered(true)}
           onTouchEnd={() => setIsHovered(false)}
           style={{
-            scrollBehavior: 'auto',
-            userSelect: 'none',
+            scrollBehavior: 'smooth',
             WebkitOverflowScrolling: 'touch',
+            scrollSnapType: 'x proximity',
           }}
         >
           {loading ? (
@@ -364,11 +365,13 @@ const LookbookGallery = () => {
                   style={{
                     width: 'clamp(240px, 32vw, 290px)',
                     cursor: 'pointer',
+                    scrollSnapAlign: 'start',
                   }}
                   onClick={() => {
                     setActiveModalItem(item);
                     setIsVideoPlaying(true);
                     setIsVideoMuted(true);
+                    setViewInstagramEmbed(Boolean(item.embedUrl && !item.videoUrl));
                   }}
                 >
                   <div
@@ -391,51 +394,17 @@ const LookbookGallery = () => {
                         style={{ transition: 'transform 0.4s ease' }}
                       />
 
-                      {/* Top Badges */}
-                      <div className="position-absolute top-0 start-0 w-100 p-2.5 d-flex justify-content-between align-items-center z-2">
-                        <span
-                          className="badge rounded-pill px-2.5 py-1 text-white d-flex align-items-center gap-1 shadow"
-                          style={{
-                            backgroundColor: item.isReel ? '#E90064' : '#17233B',
-                            fontSize: '0.68rem',
-                          }}
-                        >
-                          {item.isReel ? (
-                            <>
-                              <Play size={10} fill="#FFF" /> Reel 🎬
-                            </>
-                          ) : (
-                            <>
-                              <FaInstagram size={11} /> Post
-                            </>
-                          )}
-                        </span>
-
+                      {/* Top Action: Heart Wishlist */}
+                      <div className="position-absolute top-0 end-0 p-2.5 z-2">
                         <button
                           type="button"
-                          className="btn btn-sm p-1 border-0 text-white rounded-circle"
-                          style={{ backgroundColor: 'rgba(0,0,0,0.5)', width: '28px', height: '28px' }}
+                          className="btn btn-sm p-1 border-0 text-white rounded-circle shadow-sm"
+                          style={{ backgroundColor: 'rgba(0,0,0,0.45)', width: '28px', height: '28px' }}
                           onClick={(e) => handleToggleLike(item._id || item.instagramId, e)}
                         >
                           <Heart size={14} fill={isLiked ? '#E90064' : 'none'} color={isLiked ? '#E90064' : '#FFF'} />
                         </button>
                       </div>
-
-                      {/* Play Button Icon for Reels */}
-                      {item.isReel && (
-                        <div
-                          className="position-absolute top-50 start-50 translate-middle rounded-circle d-flex align-items-center justify-content-center text-white"
-                          style={{
-                            width: '46px',
-                            height: '46px',
-                            backgroundColor: 'rgba(0,0,0,0.55)',
-                            backdropFilter: 'blur(4px)',
-                            border: '1.5px solid rgba(255,255,255,0.7)',
-                          }}
-                        >
-                          <Play size={22} fill="#FFF" className="ms-0.5" />
-                        </div>
-                      )}
 
                       {/* Bottom Gradient Overlay with Views, Title & Tagged Saree */}
                       <div
@@ -503,12 +472,25 @@ const LookbookGallery = () => {
                 className="modal-content rounded-4 overflow-hidden border-0 shadow-lg"
               >
                 <div className="row g-0">
-                  {/* Left Column: Vertical 9:16 Video Player for Reels or High-Res Photo for Posts */}
+                  {/* Left Column: Vertical 9:16 Video Player for Reels, Instagram Embed, or High-Res Photo for Posts */}
                   <div
                     className="col-md-6 bg-black position-relative d-flex align-items-center justify-content-center"
                     style={{ minHeight: '460px', maxHeight: '580px' }}
                   >
-                    {activeModalItem.isReel && activeModalItem.videoUrl ? (
+                    {/* View Instagram Embed vs Direct Video */}
+                    {(viewInstagramEmbed && activeModalItem.embedUrl) || (!activeModalItem.videoUrl && activeModalItem.embedUrl) ? (
+                      <div className="w-100 h-100 position-relative d-flex align-items-center justify-content-center bg-black">
+                        <iframe
+                          src={activeModalItem.embedUrl}
+                          title={activeModalItem.caption || 'Instagram Reel'}
+                          className="w-100 h-100 border-0"
+                          style={{ minHeight: '480px', maxHeight: '580px', width: '100%', backgroundColor: '#000' }}
+                          scrolling="no"
+                          allowTransparency="true"
+                          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        />
+                      </div>
+                    ) : activeModalItem.isReel && activeModalItem.videoUrl ? (
                       <div className="w-100 h-100 position-relative d-flex align-items-center justify-content-center">
                         <video
                           ref={videoRef}
@@ -557,6 +539,34 @@ const LookbookGallery = () => {
                         className="w-100 h-100 object-fit-cover"
                         style={{ minHeight: '460px', maxHeight: '580px' }}
                       />
+                    )}
+
+                    {/* Mode Switcher when both direct video and Instagram embed exist */}
+                    {activeModalItem.videoUrl && activeModalItem.embedUrl && (
+                      <div className="position-absolute bottom-0 start-50 translate-middle-x mb-3 z-3">
+                        <div className="btn-group btn-group-sm bg-dark bg-opacity-75 p-1 rounded-pill shadow">
+                          <button
+                            type="button"
+                            className={`btn btn-sm rounded-pill px-2.5 py-0.5 small ${
+                              !viewInstagramEmbed ? 'btn-light text-dark fw-bold' : 'btn-dark text-white'
+                            }`}
+                            style={{ fontSize: '0.68rem' }}
+                            onClick={() => setViewInstagramEmbed(false)}
+                          >
+                            🎬 Video Player
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn btn-sm rounded-pill px-2.5 py-0.5 small ${
+                              viewInstagramEmbed ? 'btn-light text-dark fw-bold' : 'btn-dark text-white'
+                            }`}
+                            style={{ fontSize: '0.68rem' }}
+                            onClick={() => setViewInstagramEmbed(true)}
+                          >
+                            <FaInstagram size={11} className="me-1" /> Instagram Embed
+                          </button>
+                        </div>
+                      </div>
                     )}
 
                     <span
@@ -716,27 +726,38 @@ const LookbookGallery = () => {
                             </div>
                           </div>
 
-                          {/* Instant Add to Bag Button */}
-                          <button
-                            type="button"
-                            className="btn w-100 rounded-pill btn-dark text-white fw-semibold btn-sm mt-2.5 d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
-                            style={{
-                              backgroundColor: modalAdded ? '#16A34A' : '#111827',
-                              borderColor: modalAdded ? '#16A34A' : '#111827',
-                              transition: 'all 0.2s ease',
-                            }}
-                            onClick={(e) => handleModalAddToCart(activeModalItem.taggedProduct, e)}
-                          >
-                            {modalAdded ? (
-                              <>
-                                <Check size={14} /> Added to Bag ✓
-                              </>
-                            ) : (
-                              <>
-                                <ShoppingBag size={14} /> Add to Bag (₹{activeModalItem.taggedProduct.price?.toLocaleString('en-IN')})
-                              </>
-                            )}
-                          </button>
+                          {/* Instant Add to Bag + Details Buttons */}
+                          <div className="d-flex gap-2 mt-2.5">
+                            <button
+                              type="button"
+                              className="btn rounded-pill btn-dark text-white fw-semibold btn-sm flex-grow-1 d-flex align-items-center justify-content-center gap-1.5 shadow-sm"
+                              style={{
+                                backgroundColor: modalAdded ? '#16A34A' : '#111827',
+                                borderColor: modalAdded ? '#16A34A' : '#111827',
+                                transition: 'all 0.2s ease',
+                              }}
+                              onClick={(e) => handleModalAddToCart(activeModalItem.taggedProduct, e)}
+                            >
+                              {modalAdded ? (
+                                <>
+                                  <Check size={14} /> Added to Bag ✓
+                                </>
+                              ) : (
+                                <>
+                                  <ShoppingBag size={14} /> Add to Bag (₹{activeModalItem.taggedProduct.price?.toLocaleString('en-IN')})
+                                </>
+                              )}
+                            </button>
+                            <Link
+                              to={`/product/${activeModalItem.taggedProduct.slug || activeModalItem.taggedProduct.productId}`}
+                              className="btn btn-outline-dark btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1"
+                              onClick={() => setActiveModalItem(null)}
+                              style={{ fontSize: '0.78rem' }}
+                            >
+                              <span>Details</span>
+                              <ChevronRight size={13} />
+                            </Link>
+                          </div>
                         </div>
                       )}
                     </div>

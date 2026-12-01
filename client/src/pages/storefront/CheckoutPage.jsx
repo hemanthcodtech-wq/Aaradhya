@@ -18,6 +18,8 @@ import {
   Smartphone,
   Banknote,
   QrCode,
+  Tag,
+  AlertCircle,
 } from 'lucide-react';
 import { FaGem, FaScroll } from 'react-icons/fa6';
 import AnimatedFaIcon from '../../components/common/AnimatedFaIcon';
@@ -36,12 +38,33 @@ const CheckoutPage = () => {
     discountAmount,
     totalAmount,
     coupon,
+    availablePromotions = [],
+    applyCoupon,
+    removeCoupon,
     clearCart,
     deliverySpeed,
     setDeliverySpeed,
   } = useCart();
 
   const [activeStep, setActiveStep] = useState(2); // 1: Address, 2: Payment, 3: Review
+  const [checkoutCoupon, setCheckoutCoupon] = useState('');
+  const [checkoutCouponMsg, setCheckoutCouponMsg] = useState(null);
+  const [checkoutCouponLoading, setCheckoutCouponLoading] = useState(false);
+
+  const handleApplyCheckoutCoupon = async (e, customCode = null) => {
+    if (e && e.preventDefault) e.preventDefault();
+    const targetCode = customCode || checkoutCoupon;
+    if (!targetCode || !targetCode.trim()) return;
+
+    setCheckoutCouponLoading(true);
+    setCheckoutCouponMsg(null);
+    const res = await applyCoupon(targetCode);
+    setCheckoutCouponMsg(res);
+    setCheckoutCouponLoading(false);
+    if (res.success) {
+      setCheckoutCoupon('');
+    }
+  };
 
   useEffect(() => {
     if (!user) {
@@ -104,7 +127,7 @@ const CheckoutPage = () => {
               className="btn rounded-pill px-4 py-2 text-white fw-semibold"
               style={{ backgroundColor: '#E90064', borderColor: '#E90064', boxShadow: '0 4px 12px rgba(233, 0, 100, 0.28)' }}
             >
-              Explore Sarees & Silks
+              Explore Silks & Fabrics
             </Link>
           </div>
         </div>
@@ -114,10 +137,10 @@ const CheckoutPage = () => {
 
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || addresses[0];
 
-  // Price calculations matching mockup
-  const itemsGross = subtotal || 79998;
-  const calculatedDiscount = discountAmount > 0 ? discountAmount : 10000;
-  const deliveryCharge = selectedDelivery === 'express' ? 99 : 0;
+  // Price calculations based on actual cart items & verified promo code
+  const itemsGross = subtotal;
+  const calculatedDiscount = discountAmount;
+  const deliveryCharge = selectedDelivery === 'express' ? 99 : (subtotal >= 999 || cartItems.length === 0 ? 0 : 99);
   const finalPayable = Math.max(0, itemsGross - calculatedDiscount + deliveryCharge);
 
   const handleAddAddress = (e) => {
@@ -216,7 +239,7 @@ const CheckoutPage = () => {
                   AARADHYA
                 </span>
                 <div className="text-muted small" style={{ fontSize: '0.68rem', marginTop: '-4px', letterSpacing: '0.04em' }}>
-                  Sarees & Silks • Secure Unified Checkout
+                  Silks & Fabrics • Secure Unified Checkout
                 </div>
               </div>
             </Link>
@@ -583,6 +606,82 @@ const CheckoutPage = () => {
               </div>
             </div>
 
+            {/* Promo Code & Available Discounts in Checkout */}
+            <div className="mb-3 pt-2 border-top">
+              <label className="fw-semibold small text-muted mb-1.5 d-flex align-items-center gap-1" style={{ fontSize: '0.74rem' }}>
+                <Tag size={12} /> Promo Code
+              </label>
+
+              {coupon ? (
+                <div className="d-flex align-items-center justify-content-between p-2 rounded-2 bg-success bg-opacity-10 border border-success">
+                  <div className="d-flex align-items-center gap-1.5">
+                    <CheckCircle2 size={15} className="text-success" />
+                    <div>
+                      <span className="fw-bold text-success small">{coupon.code}</span>
+                      <span className="text-dark small ms-1.5 fw-semibold">-₹{calculatedDiscount.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+                  <button
+                    className="btn btn-link btn-sm text-danger text-decoration-none p-0 small fw-bold"
+                    style={{ fontSize: '0.72rem' }}
+                    onClick={removeCoupon}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleApplyCheckoutCoupon} className="d-flex gap-1.5">
+                  <input
+                    type="text"
+                    className="form-control form-control-sm text-uppercase fw-semibold"
+                    placeholder="e.g. SILK10"
+                    value={checkoutCoupon}
+                    onChange={(e) => setCheckoutCoupon(e.target.value)}
+                    disabled={checkoutCouponLoading}
+                    style={{ fontSize: '0.78rem' }}
+                  />
+                  <button
+                    type="submit"
+                    className="btn btn-sm px-2.5 text-white fw-bold"
+                    style={{ backgroundColor: '#E90064', borderColor: '#E90064', minWidth: '65px', fontSize: '0.76rem' }}
+                    disabled={checkoutCouponLoading || !checkoutCoupon.trim()}
+                  >
+                    {checkoutCouponLoading ? <span className="spinner-border spinner-border-sm" /> : 'Apply'}
+                  </button>
+                </form>
+              )}
+
+              {checkoutCouponMsg && (
+                <div
+                  className={`small mt-1.5 p-1.5 rounded-2 d-flex align-items-center gap-1 ${
+                    checkoutCouponMsg.success ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'
+                  }`}
+                  style={{ fontSize: '0.72rem' }}
+                >
+                  {checkoutCouponMsg.success ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
+                  <span>{checkoutCouponMsg.message}</span>
+                </div>
+              )}
+
+              {/* Quick 1-click apply for active coupons */}
+              {!coupon && availablePromotions.length > 0 && (
+                <div className="d-flex flex-wrap gap-1 mt-2">
+                  {availablePromotions.slice(0, 3).map((p) => (
+                    <button
+                      key={p._id || p.code}
+                      type="button"
+                      className="btn btn-sm btn-outline-secondary py-0.5 px-1.5 d-flex align-items-center gap-1"
+                      style={{ fontSize: '0.68rem', borderRadius: '4px' }}
+                      onClick={() => handleApplyCheckoutCoupon(null, p.code)}
+                    >
+                      <span className="fw-bold text-uppercase">{p.code}</span>
+                      <span className="text-primary fw-semibold">({p.badgeText})</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="border-top pt-3 mb-3" style={{ borderColor: '#F0E7ED' }}>
               <div className="d-flex justify-content-between align-items-baseline mb-2">
                 <span className="fs-5 fw-bold text-dark" style={{ fontFamily: 'var(--font-heading-family)' }}>Total Amount</span>
@@ -591,10 +690,16 @@ const CheckoutPage = () => {
                 </span>
               </div>
 
-              {/* Savings Alert Banner matching reference mockup */}
-              <div className="p-2 rounded-3 bg-success bg-opacity-10 text-success small fw-semibold text-center mb-3">
-                <Check size={14} className="me-1" /> You save ₹{calculatedDiscount.toLocaleString()} on this order
-              </div>
+              {/* Savings Alert Banner */}
+              {calculatedDiscount > 0 ? (
+                <div className="p-2 rounded-3 bg-success bg-opacity-10 text-success small fw-semibold text-center mb-3">
+                  <Check size={14} className="me-1" /> You save ₹{calculatedDiscount.toLocaleString('en-IN')} with promo code!
+                </div>
+              ) : (
+                <div className="p-2 rounded-3 bg-light text-muted small text-center mb-3" style={{ fontSize: '0.74rem' }}>
+                  Standard inclusive GST and zero hidden fees.
+                </div>
+              )}
             </div>
 
             {/* Pay Button matching reference mockup */}
@@ -619,7 +724,7 @@ const CheckoutPage = () => {
             {/* Trust Footer matching reference */}
             <div className="mt-3 text-center text-muted small d-flex align-items-center justify-content-center gap-1" style={{ fontSize: '0.78rem' }}>
               <ShieldCheck size={16} className="text-success" />
-              <span>100% Secure Checkout • Verified Sarees & Silks</span>
+              <span>100% Secure Checkout • Verified Silks & Fabrics</span>
             </div>
           </div>
         </div>
@@ -736,7 +841,7 @@ const CheckoutPage = () => {
               <div className="p-4 text-center">
                 <h5 className="fw-bold mb-2">Simulating Secure Payment Authorization</h5>
                 <p className="text-muted small mb-4">
-                  Merchant: <strong>Aaradhya Sarees & Silks Pvt. Ltd.</strong>
+                  Merchant: <strong>Aaradhya Silks & Fabrics Pvt. Ltd.</strong>
                   <br />
                   Order Amount: <strong>₹{finalPayable.toLocaleString()}</strong>
                 </p>

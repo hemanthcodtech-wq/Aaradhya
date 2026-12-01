@@ -1063,31 +1063,126 @@ const getReports = async (req, res, next) => {
 // -------------------------------------------------------------
 // 11. SETTINGS & AUDIT LOGS
 // -------------------------------------------------------------
+// Helper: Format store address safely to string or keep readable
+const formatStoreAddress = (addr, fallback = '') => {
+  if (!addr) return fallback;
+  if (typeof addr === 'string') return addr;
+  return [addr.street, addr.city, addr.state, addr.pincode].filter(Boolean).join(', ') || fallback;
+};
+
+// Helper: Build merged settings with live AS & AF store contact records
+const buildMergedSettings = () => {
+  let settings = store.getCollection('settings')?.[0];
+  if (!settings) {
+    settings = {
+      _id: 'set_platform_001',
+      platformName: 'AARADHYA – Sarees & Silks',
+      brandTagline: 'Pure Silk Sarees & Running Yardage',
+      officialEmail: 'support@aaradhya.com',
+      phone: '7997012655',
+      headquarters: 'Aaradhya Flagship Hub, Road No. 1, KPHB Colony, Hyderabad - 500072',
+      razorpayStatus: 'Active (Sandbox Verified)',
+      razorpayKeyId: 'rzp_test_mv_demo_key',
+      gstTaxRate: 5,
+      defaultShippingFee: 99,
+      freeShippingThreshold: 999,
+      stores: [
+        {
+          code: 'AS',
+          name: 'Aaradhya Silks',
+          specialty: 'Pure Kanchipuram & Banarasi Sarees',
+          prefix: 'AS',
+          phone: '7997012655',
+          email: 'silks@aaradhya.com',
+          gstin: '36AARAS8921B1Z4',
+          address: 'Ground Floor, KPHB Main Road, Phase 1, Kukatpally, Hyderabad - 500072',
+        },
+        {
+          code: 'AF',
+          name: 'Aaradhya Fabrics',
+          specialty: 'Artisan Linen & Running Yardage',
+          prefix: 'AF',
+          phone: '6305013059',
+          email: 'fabrics@aaradhya.com',
+          gstin: '36AARAF7293C2Z8',
+          address: '1st Floor, Textile Galleria, KPHB Colony, Hyderabad - 500072',
+        },
+      ],
+    };
+    store.create('settings', settings);
+  }
+
+  const dbStores = store.find('stores', { isActive: true }) || [];
+  const defaultStores = [
+    {
+      code: 'AS',
+      name: 'Aaradhya Silks',
+      specialty: 'Pure Kanchipuram & Banarasi Sarees',
+      prefix: 'AS',
+      phone: '7997012655',
+      email: 'silks@aaradhya.com',
+      gstin: '36AARAS8921B1Z4',
+      address: 'Ground Floor, KPHB Main Road, Phase 1, Kukatpally, Hyderabad - 500072',
+    },
+    {
+      code: 'AF',
+      name: 'Aaradhya Fabrics',
+      specialty: 'Artisan Linen & Running Yardage',
+      prefix: 'AF',
+      phone: '6305013059',
+      email: 'fabrics@aaradhya.com',
+      gstin: '36AARAF7293C2Z8',
+      address: '1st Floor, Textile Galleria, KPHB Colony, Hyderabad - 500072',
+    },
+  ];
+
+  const mergedStores = defaultStores.map((def) => {
+    const fromSettings = (settings.stores || []).find((s) => (s.code || '').toUpperCase() === def.code) || {};
+    const fromDb = dbStores.find((s) => (s.code || '').toUpperCase() === def.code) || {};
+    return {
+      ...def,
+      ...fromSettings,
+      name: fromDb.name || fromSettings.name || def.name,
+      phone: fromDb.phone || fromSettings.phone || def.phone,
+      email: fromDb.email || fromSettings.email || def.email,
+      gstin: fromDb.gstin || fromSettings.gstin || def.gstin,
+      prefix: fromDb.prefix || fromSettings.prefix || def.prefix,
+      specialty: fromSettings.specialty || fromDb.description || def.specialty,
+      address: formatStoreAddress(fromDb.address || fromSettings.address, def.address),
+    };
+  });
+
+  return {
+    ...settings,
+    phone: settings.phone || mergedStores[0]?.phone || '7997012655',
+    officialEmail: settings.officialEmail || 'support@aaradhya.com',
+    stores: mergedStores,
+  };
+};
+
 const getSettings = async (req, res, next) => {
   try {
-    let settings = store.getCollection('settings')?.[0];
-    if (!settings) {
-      settings = {
-        _id: 'set_platform_001',
-        platformName: 'AARADHYA – Sarees & Silks',
-        brandTagline: 'Pure Silk Sarees & Running Yardage',
-        officialEmail: 'support@aaradhya.com',
-        phone: '+91 40 2389 4400',
-        headquarters: 'Aaradhya Flagship Hub, Road No. 1, KPHB Colony, Hyderabad - 500072',
-        razorpayStatus: 'Active (Sandbox Verified)',
-        razorpayKeyId: 'rzp_test_mv_demo_key',
-        gstTaxRate: 5,
-        defaultShippingFee: 99,
-        freeShippingThreshold: 999,
-        stores: [
-          { code: 'AS', name: 'Aaradhya Silks', specialty: 'Pure Kanchipuram & Banarasi Sarees', prefix: 'AS' },
-          { code: 'AF', name: 'Aaradhya Fabrics', specialty: 'Artisan Linen & Running Yardage', prefix: 'AF' },
-        ],
-      };
-      store.memoryData.settings = [settings];
-      store.saveToFile();
-    }
-    return sendSuccess(res, settings);
+    const merged = buildMergedSettings();
+    return sendSuccess(res, merged);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getPublicSettings = async (req, res, next) => {
+  try {
+    const merged = buildMergedSettings();
+    return sendSuccess(res, {
+      platformName: merged.platformName,
+      brandTagline: merged.brandTagline,
+      officialEmail: merged.officialEmail,
+      phone: merged.phone,
+      headquarters: merged.headquarters,
+      gstTaxRate: merged.gstTaxRate,
+      defaultShippingFee: merged.defaultShippingFee,
+      freeShippingThreshold: merged.freeShippingThreshold,
+      stores: merged.stores,
+    });
   } catch (error) {
     next(error);
   }
@@ -1096,18 +1191,56 @@ const getSettings = async (req, res, next) => {
 const updateSettings = async (req, res, next) => {
   try {
     const list = store.getCollection('settings');
-    const existing = list[0] || {};
-    const updated = {
+    const existing = list[0] || { _id: 'set_platform_001' };
+    const { applyEmailToStores, ...payload } = req.body;
+
+    let incomingStores = Array.isArray(payload.stores) ? payload.stores : existing.stores || [];
+
+    // Optionally propagate updated officialEmail to both AS & AF stores
+    if (applyEmailToStores && payload.officialEmail) {
+      const cleanEmail = payload.officialEmail.trim();
+      incomingStores = incomingStores.map((s) => ({
+        ...s,
+        email: cleanEmail,
+      }));
+    }
+
+    // Sync store-level contact/profile updates into the live `stores` collection
+    for (const sItem of incomingStores) {
+      if (!sItem || !sItem.code) continue;
+      const codeUpper = sItem.code.toUpperCase();
+      const storeRecord = store.findOne('stores', { code: codeUpper });
+      if (storeRecord) {
+        const storeUpdates = {};
+        if (sItem.name !== undefined) storeUpdates.name = sItem.name;
+        if (sItem.phone !== undefined) storeUpdates.phone = sItem.phone;
+        if (sItem.email !== undefined) storeUpdates.email = sItem.email;
+        if (sItem.gstin !== undefined) storeUpdates.gstin = sItem.gstin;
+        if (sItem.specialty !== undefined) storeUpdates.description = sItem.specialty;
+        if (sItem.address !== undefined && typeof sItem.address === 'string') {
+          storeUpdates.address = sItem.address;
+        }
+        store.findByIdAndUpdate('stores', storeRecord._id, storeUpdates);
+      }
+    }
+
+    const updatedData = {
       ...existing,
-      ...req.body,
+      ...payload,
+      stores: incomingStores,
       updatedAt: new Date().toISOString(),
     };
-    list[0] = updated;
-    store.saveToFile();
 
-    logAudit('SETTINGS_UPDATED', 'settings', 'Updated platform & store configuration', req.user);
+    let saved;
+    if (list[0] && existing._id) {
+      saved = store.findByIdAndUpdate('settings', existing._id, updatedData);
+    } else {
+      saved = store.create('settings', { ...updatedData, _id: existing._id || 'set_platform_001' });
+    }
 
-    return sendSuccess(res, updated, 'Settings updated successfully');
+    logAudit('SETTINGS_UPDATED', 'settings', 'Updated platform & store contacts/configuration', req.user);
+
+    return sendSuccess(res, buildMergedSettings(), 'Settings updated successfully');
   } catch (error) {
     next(error);
   }
@@ -1172,6 +1305,7 @@ module.exports = {
   getCustomers,
   getReports,
   getSettings,
+  getPublicSettings,
   updateSettings,
   getAuditLogs,
 };

@@ -13,6 +13,9 @@ import {
   Layers,
   Sparkles,
   Lock,
+  Copy,
+  Check,
+  Gift,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -29,6 +32,8 @@ const CartPage = () => {
     discountAmount,
     totalAmount,
     coupon,
+    availablePromotions = [],
+    promotionsLoading,
     updateQuantity,
     removeFromCart,
     clearCart,
@@ -38,16 +43,31 @@ const CartPage = () => {
 
   const [couponInput, setCouponInput] = useState('');
   const [couponMessage, setCouponMessage] = useState(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(null);
+  const [showOffers, setShowOffers] = useState(true);
 
-  const handleApplyCoupon = (e) => {
-    e.preventDefault();
-    if (!couponInput.trim()) return;
+  const handleApplyCoupon = async (e, customCode = null) => {
+    if (e && e.preventDefault) e.preventDefault();
+    const targetCode = customCode || couponInput;
+    if (!targetCode || !targetCode.trim()) return;
 
-    const res = applyCoupon(couponInput);
+    setApplyingCoupon(true);
+    setCouponMessage(null);
+    const res = await applyCoupon(targetCode);
     setCouponMessage(res);
+    setApplyingCoupon(false);
     if (res.success) {
       setCouponInput('');
     }
+  };
+
+  const handleCopyCode = (code) => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(code);
+    }
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(null), 2000);
   };
 
   // Enforce sign in to access cart
@@ -182,26 +202,32 @@ const CartPage = () => {
 
                   {/* Quantity Controls & Delete */}
                   <div className="d-flex align-items-center justify-content-between gap-3 mt-2 mt-sm-0">
-                    <div className="input-group input-group-sm" style={{ width: '105px' }}>
-                      <button
-                        className="btn btn-outline-secondary"
-                        onClick={() => updateQuantity(item.product._id, item.quantity - 1, item.variantId)}
-                      >
-                        -
-                      </button>
-                      <input
-                        type="text"
-                        className="form-control text-center fw-bold"
-                        value={item.quantity}
-                        readOnly
-                      />
-                      <button
-                        className="btn btn-outline-secondary"
-                        onClick={() => updateQuantity(item.product._id, item.quantity + 1, item.variantId)}
-                      >
-                        +
-                      </button>
-                    </div>
+                    {(() => {
+                      const isMeter = item.unit === 'mtrs' || (item.storeCode || '').toUpperCase() === 'AF' || (item.product?.productId || '').startsWith('AF-');
+                      const step = isMeter ? 0.5 : 1;
+                      return (
+                        <div className="input-group input-group-sm" style={{ width: isMeter ? '130px' : '105px' }}>
+                          <button
+                            className="btn btn-outline-secondary"
+                            onClick={() => updateQuantity(item.product._id, item.quantity - step, item.variantId)}
+                          >
+                            -
+                          </button>
+                          <input
+                            type="text"
+                            className="form-control text-center fw-bold"
+                            value={isMeter ? `${item.quantity} m` : item.quantity}
+                            readOnly
+                          />
+                          <button
+                            className="btn btn-outline-secondary"
+                            onClick={() => updateQuantity(item.product._id, item.quantity + step, item.variantId)}
+                          >
+                            +
+                          </button>
+                        </div>
+                      );
+                    })()}
 
                     <div className="fw-bold text-dark text-end" style={{ minWidth: '80px' }}>
                       ₹{(item.price * item.quantity).toLocaleString()}
@@ -236,48 +262,170 @@ const CartPage = () => {
           <div className="card card-modern p-4 mb-3 border shadow-sm">
             <h5 className="fw-bold mb-3 border-bottom pb-2 text-dark">Order Summary</h5>
 
-            {/* Coupon Code Input */}
+            {/* Coupon Code Input & Available Offers */}
             <div className="mb-4">
-              <label className="fw-semibold small text-muted mb-1 d-flex align-items-center gap-1">
-                <Tag size={14} /> Promotional Coupon
+              <label className="fw-semibold small text-muted mb-1 d-flex align-items-center justify-content-between">
+                <span className="d-flex align-items-center gap-1">
+                  <Tag size={14} /> Promotional Coupon
+                </span>
+                {availablePromotions.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-link p-0 text-decoration-none small text-primary"
+                    style={{ fontSize: '0.74rem' }}
+                    onClick={() => setShowOffers(!showOffers)}
+                  >
+                    {showOffers ? 'Hide Offers' : `View Offers (${availablePromotions.length})`}
+                  </button>
+                )}
               </label>
+
               {coupon ? (
-                <div className="d-flex align-items-center justify-content-between p-2 rounded-2 bg-success bg-opacity-10 border border-success">
-                  <div>
-                    <span className="fw-bold text-success small">{coupon.code}</span>
-                    <span className="text-muted small ms-2">-₹{discountAmount}</span>
+                <div className="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-success bg-opacity-10 border border-success mb-2">
+                  <div className="d-flex align-items-center gap-2">
+                    <CheckCircle size={18} className="text-success" />
+                    <div>
+                      <span className="fw-bold text-success small">{coupon.code}</span>
+                      <span className="text-dark small ms-2 fw-semibold">-₹{discountAmount.toLocaleString('en-IN')}</span>
+                      <div className="text-muted" style={{ fontSize: '0.7rem' }}>
+                        {coupon.description || 'Promotional coupon active'}
+                      </div>
+                    </div>
                   </div>
-                  <button className="btn btn-link btn-sm text-danger text-decoration-none p-0 small fw-bold" onClick={removeCoupon}>
+                  <button
+                    className="btn btn-sm btn-outline-danger py-0 px-2 small fw-bold"
+                    style={{ fontSize: '0.72rem' }}
+                    onClick={removeCoupon}
+                  >
                     Remove
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleApplyCoupon} className="d-flex gap-2">
+                <form onSubmit={(e) => handleApplyCoupon(e)} className="d-flex gap-2 mb-2">
                   <input
                     type="text"
-                    className="form-control form-control-sm text-uppercase"
-                    placeholder="e.g. WELCOME10"
+                    className="form-control form-control-sm text-uppercase fw-semibold"
+                    placeholder="Enter Coupon (e.g. SILK10)"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
+                    disabled={applyingCoupon}
                   />
                   <button
                     type="submit"
-                    className="btn btn-sm px-3 text-white fw-bold"
-                    style={{ backgroundColor: '#E90064', borderColor: '#E90064' }}
+                    className="btn btn-sm px-3 text-white fw-bold d-flex align-items-center gap-1"
+                    style={{ backgroundColor: '#E90064', borderColor: '#E90064', minWidth: '78px' }}
+                    disabled={applyingCoupon || !couponInput.trim()}
                   >
-                    Apply
+                    {applyingCoupon ? (
+                      <span className="spinner-border spinner-border-sm" role="status" />
+                    ) : (
+                      'Apply'
+                    )}
                   </button>
                 </form>
               )}
 
               {couponMessage && (
-                <div className={`small mt-1 ${couponMessage.success ? 'text-success' : 'text-danger'}`}>
-                  {couponMessage.message}
+                <div
+                  className={`p-2 rounded-2 small mb-2 d-flex align-items-center gap-1.5 ${
+                    couponMessage.success
+                      ? 'bg-success bg-opacity-10 text-success border border-success'
+                      : 'bg-danger bg-opacity-10 text-danger border border-danger'
+                  }`}
+                  style={{ fontSize: '0.76rem' }}
+                >
+                  {couponMessage.success ? <CheckCircle size={14} /> : <AlertCircle size={14} />}
+                  <span>{couponMessage.message}</span>
                 </div>
               )}
-              <div className="text-muted mt-1" style={{ fontSize: '0.72rem' }}>
-                Tip: Try code <strong>AARADHYA10</strong> or <strong>FESTIVE20</strong>
-              </div>
+
+              {/* Real Active Offers from Admin Promotions */}
+              {showOffers && availablePromotions.length > 0 && (
+                <div className="mt-3 pt-2 border-top">
+                  <div className="d-flex align-items-center justify-content-between mb-2">
+                    <span className="small fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: '0.78rem' }}>
+                      <Gift size={13} className="text-primary" /> Active Offers for You
+                    </span>
+                    <span className="badge bg-light text-muted border" style={{ fontSize: '0.66rem' }}>
+                      {availablePromotions.length} Available
+                    </span>
+                  </div>
+
+                  <div className="d-flex flex-column gap-2" style={{ maxHeight: '230px', overflowY: 'auto' }}>
+                    {availablePromotions.map((p) => {
+                      const isCurrentlyApplied = coupon && coupon.code === p.code;
+                      const isEligible = subtotal >= (p.minPurchaseAmount || 0);
+
+                      return (
+                        <div
+                          key={p._id || p.code}
+                          className={`p-2 rounded-2 border transition-all ${
+                            isCurrentlyApplied
+                              ? 'bg-success bg-opacity-10 border-success'
+                              : 'bg-light bg-opacity-50'
+                          }`}
+                          style={{ fontSize: '0.74rem' }}
+                        >
+                          <div className="d-flex align-items-center justify-content-between">
+                            <div className="d-flex align-items-center gap-1.5">
+                              <span
+                                className="badge bg-white text-dark border px-2 py-1 fw-bold text-uppercase d-flex align-items-center gap-1 cursor-pointer"
+                                title="Click to copy code"
+                                onClick={() => handleCopyCode(p.code)}
+                                style={{ letterSpacing: '0.5px' }}
+                              >
+                                {p.code}
+                                {copiedCode === p.code ? (
+                                  <Check size={11} className="text-success" />
+                                ) : (
+                                  <Copy size={11} className="text-muted" />
+                                )}
+                              </span>
+                              <span
+                                className="badge rounded-pill text-white fw-bold"
+                                style={{ backgroundColor: '#E90064', fontSize: '0.64rem' }}
+                              >
+                                {p.badgeText}
+                              </span>
+                            </div>
+
+                            {isCurrentlyApplied ? (
+                              <span className="badge bg-success text-white py-1 px-2 d-flex align-items-center gap-1">
+                                <Check size={11} /> Applied
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-dark py-0.5 px-2 fw-bold"
+                                style={{ fontSize: '0.7rem' }}
+                                disabled={applyingCoupon}
+                                onClick={() => handleApplyCoupon(null, p.code)}
+                              >
+                                Apply
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="text-secondary mt-1 text-truncate" title={p.description}>
+                            {p.description || p.name}
+                          </div>
+
+                          <div className="d-flex align-items-center justify-content-between mt-1 text-muted" style={{ fontSize: '0.68rem' }}>
+                            <span>
+                              {p.minPurchaseAmount > 0 ? `Min Cart: ₹${p.minPurchaseAmount.toLocaleString('en-IN')}` : 'No Min Cart'}
+                            </span>
+                            {p.applicableStores && p.applicableStores !== 'both' && (
+                              <span className="badge bg-secondary bg-opacity-25 text-dark" style={{ fontSize: '0.62rem' }}>
+                                {p.applicableStores === 'AS' ? 'Aaradhya Silks' : 'Aaradhya Fabrics'}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Price Calculations */}

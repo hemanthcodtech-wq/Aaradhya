@@ -21,6 +21,7 @@ import ProductCard from '../../components/common/ProductCard';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import axiosClient from '../../api/axiosClient';
+import { useSeo } from '../../utils/useSeo';
 
 const SIZES = ['XXS', 'XS', 'S', 'M', 'L', 'XL'];
 
@@ -59,6 +60,7 @@ const ProductDetailPage = () => {
 
   // Nishorama Interactive Attributes State (Image 3)
   const [selectedSize, setSelectedSize] = useState('XS');
+  const [selectedMeters, setSelectedMeters] = useState(1);
   const [unitMode, setUnitMode] = useState('inches'); // 'inches' | 'cm'
   const [openAccordion, setOpenAccordion] = useState('details'); // 'details' | 'shipping' | 'returns' | null
   const [showSizeModal, setShowSizeModal] = useState(false);
@@ -137,6 +139,16 @@ const ProductDetailPage = () => {
     SIZE_MEASUREMENTS[unitMode]?.[selectedSize] || SIZE_MEASUREMENTS.inches.XS;
 
   // Add to cart action
+  const isMeterProduct =
+    product?.unit === 'mtrs' ||
+    (product?.storeCode || '').toUpperCase() === 'AF' ||
+    (product?.productId || '').startsWith('AF-');
+
+  useSeo({
+    title: product ? `${product.name} | AARADHYA - SILKS & FABRICS` : 'AARADHYA - SILKS & FABRICS',
+    description: product?.shortDescription || product?.description || 'Shop authentic handloom silk sarees and custom-cut fabrics at Aaradhya.',
+  });
+
   const handleAddToCart = () => {
     if (!user) {
       navigate('/login', {
@@ -148,7 +160,8 @@ const ProductDetailPage = () => {
       return;
     }
 
-    addToCart(product, 1, { size: selectedSize });
+    const qtyToAdd = isMeterProduct ? selectedMeters : 1;
+    addToCart(product, qtyToAdd, { size: isMeterProduct ? `${qtyToAdd} mtrs` : selectedSize });
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2400);
   };
@@ -165,7 +178,8 @@ const ProductDetailPage = () => {
       return;
     }
 
-    addToCart(product, 1, { size: selectedSize });
+    const qtyToAdd = isMeterProduct ? selectedMeters : 1;
+    addToCart(product, qtyToAdd, { size: isMeterProduct ? `${qtyToAdd} mtrs` : selectedSize });
     navigate('/checkout');
   };
 
@@ -552,35 +566,101 @@ const ProductDetailPage = () => {
                   </div>
                 </div>
 
-                {/* Size Selectors */}
-                <div className="mb-3">
-                  <div className="d-flex gap-2 flex-wrap">
-                    {SIZES.map((size) => {
-                      const isSizeActive = selectedSize === size;
-                      return (
+                {/* Fabric Meter Cutting Selector OR Size Selectors */}
+                {isMeterProduct ? (
+                  <div className="mb-3 p-3 rounded-3 border" style={{ backgroundColor: '#F7FAFF', borderColor: '#BFDBFE' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <span className="small fw-bold text-dark">Select Fabric Length (Meters)</span>
+                      <span className="badge bg-primary-subtle text-primary fw-semibold" style={{ fontSize: '0.7rem' }}>
+                        In Stock: {product.stock ?? 0} mtrs
+                      </span>
+                    </div>
+
+                    <div className="d-flex gap-1.5 flex-wrap mb-2">
+                      {[1, 1.5, 2, 2.5, 3, 5].map((m) => {
+                        const active = Number(selectedMeters) === m;
+                        return (
+                          <button
+                            key={m}
+                            type="button"
+                            onClick={() => setSelectedMeters(m)}
+                            className="btn btn-sm fw-bold px-2.5 py-1"
+                            style={{
+                              borderRadius: '10px',
+                              backgroundColor: active ? '#087CE5' : '#FFFFFF',
+                              color: active ? '#FFFFFF' : '#17233B',
+                              border: active ? '2px solid #087CE5' : '1px solid #CBD5E1',
+                              fontSize: '0.78rem',
+                            }}
+                          >
+                            {m} mtr{m > 1 ? 's' : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="d-flex align-items-center gap-2 mt-2">
+                      <div className="btn-group btn-group-sm" role="group">
                         <button
-                          key={size}
                           type="button"
-                          onClick={() => setSelectedSize(size)}
-                          className="btn fw-bold d-flex align-items-center justify-content-center"
-                          style={{
-                            width: '44px',
-                            height: '44px',
-                            borderRadius: '12px',
-                            backgroundColor: isSizeActive ? '#E90064' : '#FFFFFF',
-                            color: isSizeActive ? '#FFFFFF' : '#17233B',
-                            border: isSizeActive ? '2px solid #E90064' : '1px solid #D1D5DB',
-                            fontSize: '0.85rem',
-                            boxShadow: isSizeActive ? '0 4px 14px rgba(233, 0, 100, 0.32)' : 'none',
-                            transition: 'all 0.18s ease',
-                          }}
+                          className="btn btn-outline-secondary fw-bold"
+                          onClick={() => setSelectedMeters((prev) => Math.max(0.5, Math.round((Number(prev) - 0.5) * 100) / 100))}
                         >
-                          {size}
+                          -0.5
                         </button>
-                      );
-                    })}
+                        <input
+                          type="number"
+                          step="0.25"
+                          min="0.5"
+                          max={product.stock || 999}
+                          className="form-control form-control-sm text-center fw-bold"
+                          style={{ width: '75px', borderRadius: 0 }}
+                          value={selectedMeters}
+                          onChange={(e) => setSelectedMeters(Math.max(0.25, Number(e.target.value) || 0.5))}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-outline-secondary fw-bold"
+                          onClick={() => setSelectedMeters((prev) => Math.min(product.stock || 999, Math.round((Number(prev) + 0.5) * 100) / 100))}
+                        >
+                          +0.5
+                        </button>
+                      </div>
+                      <span className="small text-muted">
+                        Total: <strong className="text-dark">₹{Math.round((product.price || 0) * Number(selectedMeters)).toLocaleString('en-IN')}</strong> ({selectedMeters} mtrs)
+                      </span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="mb-3">
+                    <div className="d-flex gap-2 flex-wrap">
+                      {SIZES.map((size) => {
+                        const isSizeActive = selectedSize === size;
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => setSelectedSize(size)}
+                            className="btn fw-bold d-flex align-items-center justify-content-center"
+                            style={{
+                              width: '44px',
+                              height: '44px',
+                              borderRadius: '12px',
+                              backgroundColor: isSizeActive ? '#E90064' : '#FFFFFF',
+                              color: isSizeActive ? '#FFFFFF' : '#17233B',
+                              border: isSizeActive ? '2px solid #E90064' : '1px solid #D1D5DB',
+                              fontSize: '0.85rem',
+                              boxShadow: isSizeActive ? '0 4px 14px rgba(233, 0, 100, 0.32)' : 'none',
+                              transition: 'all 0.18s ease',
+                            }}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Price Display */}
                 <div className="mb-2.5">

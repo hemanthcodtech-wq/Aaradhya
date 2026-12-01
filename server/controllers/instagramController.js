@@ -90,6 +90,33 @@ exports.syncFeed = async (req, res, next) => {
   }
 };
 
+// @desc    Add Instagram Reel or Post by Link (Super Admin copies & pastes link)
+// @route   POST /api/instagram/feed
+exports.addReelByLink = async (req, res, next) => {
+  try {
+    const { link, videoUrl, mediaUrl } = req.body;
+    if (!link && !videoUrl && !mediaUrl) {
+      return sendError(res, 'Please provide an Instagram Reel or Post link', 400);
+    }
+    const item = await instagramService.addReelByLink(req.body);
+    return sendSuccess(res, item, 'Instagram Reel / Post saved successfully to database', 201);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Parse an Instagram URL for live preview
+// @route   POST /api/instagram/parse-link
+exports.parseLink = async (req, res, next) => {
+  try {
+    const { link } = req.body;
+    const parsed = instagramService.parseInstagramUrl(link);
+    return sendSuccess(res, parsed, 'Instagram link parsed successfully');
+  } catch (err) {
+    next(err);
+  }
+};
+
 // @desc    Update individual feed item (order, pin, tag product)
 // @route   PUT /api/instagram/feed/:id
 exports.updateFeedItem = async (req, res, next) => {
