@@ -83,15 +83,6 @@ const AdminLayout = () => {
         { label: 'Customers', path: '/admin/customers', icon: Users },
       ],
     },
-    {
-      groupTitle: 'SYSTEM & REPORTS',
-      items: [
-        { label: 'Reports & Analytics', path: '/admin/reports', icon: FileSpreadsheet },
-        { label: 'Notifications', path: '/admin/notifications', icon: Bell, badgeCount: 3 },
-        { label: 'Settings', path: '/admin/settings', icon: Settings },
-        { label: 'Audit Logs', path: '/admin/audit-logs', icon: ClipboardList },
-      ],
-    },
   ];
 
   // Active Title for Breadcrumb

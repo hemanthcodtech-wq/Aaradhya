@@ -77,10 +77,6 @@ const AdminCategories = React.lazy(() => import('../pages/admin/AdminCategories'
 const AdminBanners = React.lazy(() => import('../pages/admin/AdminBanners'));
 const AdminPromotions = React.lazy(() => import('../pages/admin/AdminPromotions'));
 const AdminCustomers = React.lazy(() => import('../pages/admin/AdminCustomers'));
-const AdminReports = React.lazy(() => import('../pages/admin/AdminReports'));
-const AdminNotifications = React.lazy(() => import('../pages/admin/AdminNotifications'));
-const AdminSettings = React.lazy(() => import('../pages/admin/AdminSettings'));
-const AdminAuditLogs = React.lazy(() => import('../pages/admin/AdminAuditLogs'));
 const AdminGallery = React.lazy(() => import('../pages/admin/AdminGallery'));
 const StoreAdminDashboard = React.lazy(() => import('../pages/store/StoreAdminDashboard'));
 
@@ -265,10 +261,6 @@ const AppRouter = () => {
         <Route path="gallery" element={<AdminGallery />} />
         <Route path="promotions" element={<AdminPromotions />} />
         <Route path="customers" element={<AdminCustomers />} />
-        <Route path="reports" element={<AdminReports />} />
-        <Route path="notifications" element={<AdminNotifications />} />
-        <Route path="settings" element={<AdminSettings />} />
-        <Route path="audit-logs" element={<AdminAuditLogs />} />
       </Route>
 
       {/* Fallback */}

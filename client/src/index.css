@@ -58,7 +58,7 @@ html, body {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   background-color: var(--bg-body);
   color: var(--text-primary);
@@ -1102,7 +1102,7 @@ header.sticky-top {
 .homepage-wrapper {
   width: 100%;
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -2602,7 +2602,7 @@ header.sticky-top {
    ========================================================================== */
 .floating-scroll-top-btn {
   z-index: 1040 !important;
-  bottom: 78px; /* Above mobile bottom bar */
+  bottom: 88px; /* Above mobile bottom bar */
   right: 18px;
   width: 42px;
   height: 42px;
@@ -2615,7 +2615,7 @@ header.sticky-top {
 
 @media (min-width: 768px) {
   .floating-scroll-top-btn {
-    bottom: 28px !important;
+    bottom: 64px !important;
     right: 28px !important;
     width: 46px !important;
     height: 46px !important;

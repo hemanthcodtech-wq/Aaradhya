@@ -439,96 +439,13 @@ const CheckoutPage = () => {
                   />
                   <div>
                     <span className="fw-semibold text-dark small">
-                      Razorpay (UPI, Cards, NetBanking, Wallets)
+                      Online Payment (Razorpay — UPI, Cards, NetBanking)
                     </span>
                   </div>
                 </div>
                 <span className="badge text-white px-2.5 py-1 small fw-bold" style={{ backgroundColor: '#0C2340', borderRadius: '6px' }}>
                   Razorpay
                 </span>
-              </label>
-
-              {/* Instant UPI */}
-              <label
-                className={`p-3 rounded-3 border d-flex align-items-center justify-content-between cursor-pointer`}
-                style={{
-                  borderColor: selectedPayment === 'upi' ? '#E90064' : '#E2E8F0',
-                  borderWidth: selectedPayment === 'upi' ? '2px' : '1px',
-                  backgroundColor: selectedPayment === 'upi' ? '#FFF0F6' : '#FFFFFF',
-                  cursor: 'pointer',
-                  borderRadius: '14px',
-                }}
-              >
-                <div className="d-flex align-items-center gap-3">
-                  <input
-                    type="radio"
-                    className="form-check-input"
-                    name="paymentMethod"
-                    checked={selectedPayment === 'upi'}
-                    onChange={() => setSelectedPayment('upi')}
-                    style={{ accentColor: '#E90064' }}
-                  />
-                  <div>
-                    <span className="fw-semibold text-dark small">
-                      UPI (Google Pay, PhonePe, Paytm)
-                    </span>
-                  </div>
-                </div>
-                <QrCode size={18} className="text-secondary" />
-              </label>
-
-              {/* Credit / Debit Card */}
-              <label
-                className={`p-3 rounded-3 border d-flex align-items-center justify-content-between cursor-pointer`}
-                style={{
-                  borderColor: selectedPayment === 'card' ? '#E90064' : '#E2E8F0',
-                  borderWidth: selectedPayment === 'card' ? '2px' : '1px',
-                  backgroundColor: selectedPayment === 'card' ? '#FFF0F6' : '#FFFFFF',
-                  cursor: 'pointer',
-                  borderRadius: '14px',
-                }}
-              >
-                <div className="d-flex align-items-center gap-3">
-                  <input
-                    type="radio"
-                    className="form-check-input"
-                    name="paymentMethod"
-                    checked={selectedPayment === 'card'}
-                    onChange={() => setSelectedPayment('card')}
-                    style={{ accentColor: '#E90064' }}
-                  />
-                  <div>
-                    <span className="fw-semibold text-dark small">Credit / Debit Card</span>
-                  </div>
-                </div>
-                <CreditCard size={18} className="text-secondary" />
-              </label>
-
-              {/* Net Banking */}
-              <label
-                className={`p-3 rounded-3 border d-flex align-items-center justify-content-between cursor-pointer`}
-                style={{
-                  borderColor: selectedPayment === 'netbanking' ? '#E90064' : '#E2E8F0',
-                  borderWidth: selectedPayment === 'netbanking' ? '2px' : '1px',
-                  backgroundColor: selectedPayment === 'netbanking' ? '#FFF0F6' : '#FFFFFF',
-                  cursor: 'pointer',
-                  borderRadius: '14px',
-                }}
-              >
-                <div className="d-flex align-items-center gap-3">
-                  <input
-                    type="radio"
-                    className="form-check-input"
-                    name="paymentMethod"
-                    checked={selectedPayment === 'netbanking'}
-                    onChange={() => setSelectedPayment('netbanking')}
-                    style={{ accentColor: '#E90064' }}
-                  />
-                  <div>
-                    <span className="fw-semibold text-dark small">Net Banking</span>
-                  </div>
-                </div>
-                <Building2 size={18} className="text-secondary" />
               </label>
 
               {/* Cash on Delivery (COD) */}

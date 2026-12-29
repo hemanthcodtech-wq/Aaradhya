@@ -98,7 +98,7 @@ const MyOrdersPage = () => {
         <body>
           <div class="header">
             <div>
-              <div class="logo">ShopMart India</div>
+              <div class="logo">AARADHYA – Silks &amp; Fabrics</div>
               <p>Official Tax Invoice / Cash Receipt</p>
             </div>
             <div style="text-align: right;">

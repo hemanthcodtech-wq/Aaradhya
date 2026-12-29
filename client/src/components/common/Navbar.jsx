@@ -256,7 +256,7 @@ const Navbar = () => {
         </div>
 
         {/* 2. Main Row: Logo, Centered Search Bar, Action Controls */}
-      <div className="main-navbar-row py-2 py-md-2.5 bg-white border-bottom w-100 overflow-hidden">
+      <div className="main-navbar-row py-2 py-md-2.5 bg-white border-bottom w-100 position-relative" style={{ zIndex: 1030 }}>
         <div className="container-fluid px-2 px-sm-3 px-lg-4 d-flex align-items-center justify-content-between gap-1 gap-sm-2 gap-md-4">
           {/* Left: Hamburger + Brand Logo grouped together */}
           <div className="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
@@ -573,8 +573,8 @@ const Navbar = () => {
 
                 {showAccountMenu && (
                   <div
-                    className="dropdown-menu show shadow-lg border-0 p-2 position-absolute end-0 mt-1 z-3"
-                    style={{ width: '220px' }}
+                    className="dropdown-menu show shadow-lg border-0 p-2 position-absolute end-0 mt-1"
+                    style={{ width: '220px', zIndex: 1060 }}
                   >
                     <div className="px-3 py-2 border-bottom mb-1">
                       <div className="fw-bold small text-dark">{user.name}</div>

@@ -123,7 +123,7 @@ const DESKTOP_PILLS = [
   { label: 'Most Wanted', slug: 'most-wanted', type: 'sort', value: 'popular' },
   { label: 'Sets', slug: 'sets', type: 'search', value: 'Set' },
   { label: 'New In', slug: 'new-in', type: 'sort', value: 'newest' },
-  { label: 'Bestsellers', slug: 'bestsellers', type: 'sort', value: 'popular' },
+  { label: 'Bestsellers', slug: 'bestsellers', type: 'sort', value: 'rating' },
   { label: 'Sarees', slug: 'sarees', type: 'category' },
   { label: 'Kurtis', slug: 'kurtis', type: 'category' },
   { label: 'Dress Materials', slug: 'dress-materials', type: 'category' },

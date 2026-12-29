@@ -371,7 +371,7 @@ const LookbookGallery = () => {
                     setActiveModalItem(item);
                     setIsVideoPlaying(true);
                     setIsVideoMuted(true);
-                    setViewInstagramEmbed(Boolean(item.embedUrl && !item.videoUrl));
+                    setViewInstagramEmbed(Boolean(item.embedUrl));
                   }}
                 >
                   <div
@@ -490,7 +490,7 @@ const LookbookGallery = () => {
                           allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                         />
                       </div>
-                    ) : activeModalItem.isReel && activeModalItem.videoUrl ? (
+                    ) : activeModalItem.isReel && activeModalItem.videoUrl && !activeModalItem.videoUrl.includes('commondatastorage.googleapis.com') ? (
                       <div className="w-100 h-100 position-relative d-flex align-items-center justify-content-center">
                         <video
                           ref={videoRef}

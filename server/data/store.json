@@ -659,10 +659,11 @@
       ],
       "sku": "AS-000003-BLU-FS",
       "slug": "banarasi-brocade-silk-saree-zari-pallu",
-      "stock": 15,
+      "stock": 14,
       "storeCode": "AS",
       "storeId": "store_silks_001",
-      "storeName": "Aaradhya Silks"
+      "storeName": "Aaradhya Silks",
+      "updatedAt": "2026-12-05T14:56:28.033Z"
     },
     {
       "_id": "prod_as_004",
@@ -700,10 +701,11 @@
       ],
       "sku": "AS-000004-GLD-L",
       "slug": "mens-raw-silk-festive-kurta-dhoti-set",
-      "stock": 22,
+      "stock": 21,
       "storeCode": "AS",
       "storeId": "store_silks_001",
-      "storeName": "Aaradhya Silks"
+      "storeName": "Aaradhya Silks",
+      "updatedAt": "2026-12-05T14:56:28.052Z"
     },
     {
       "_id": "prod_as_005",
@@ -1453,6 +1455,181 @@
         }
       ],
       "totalAmount": 17742.9
+    },
+    {
+      "_id": "ord_1796482588070_4ggvb",
+      "couponCode": "",
+      "createdAt": "2026-12-05T14:56:28.070Z",
+      "customer": "6af80c2ee8d43783fadfc0ca",
+      "customerDetails": {
+        "name": "Rahul Sharma",
+        "email": "admin@shopmart.com",
+        "phone": "+91 98765 43210"
+      },
+      "discountAmount": 0,
+      "isPosOrder": false,
+      "items": [
+        {
+          "product": "prod_as_003",
+          "variantId": null,
+          "name": "Banarasi Brocade Silk Saree with Zari Pallu",
+          "productId": "AS-000003",
+          "storeCode": "AS",
+          "storeName": "Aaradhya Silks",
+          "sku": "AS-000003-BLU-FS",
+          "barcode": "AS-000003-BLU-FS",
+          "price": 8999,
+          "mrp": 12999,
+          "quantity": 1,
+          "image": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=800&auto=format&fit=crop&q=80",
+          "vendor": null,
+          "vendorStatus": "pending",
+          "commissionAmount": 0,
+          "vendorEarning": 8999,
+          "shipment": {
+            "shiprocketOrderId": "",
+            "shiprocketShipmentId": "",
+            "awb": "",
+            "courierName": "Blue Dart / Shiprocket",
+            "status": "Order Placed",
+            "trackingUrl": "",
+            "labelUrl": ""
+          }
+        },
+        {
+          "product": "prod_as_004",
+          "variantId": null,
+          "name": "Men's Raw Silk Festive Kurta & Dhoti Set",
+          "productId": "AS-000004",
+          "storeCode": "AS",
+          "storeName": "Aaradhya Silks",
+          "sku": "AS-000004-GLD-L",
+          "barcode": "AS-000004-GLD-L",
+          "price": 2999,
+          "mrp": 4499,
+          "quantity": 1,
+          "image": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&auto=format&fit=crop&q=80",
+          "vendor": null,
+          "vendorStatus": "pending",
+          "commissionAmount": 0,
+          "vendorEarning": 2999,
+          "shipment": {
+            "shiprocketOrderId": "",
+            "shiprocketShipmentId": "",
+            "awb": "",
+            "courierName": "Blue Dart / Shiprocket",
+            "status": "Order Placed",
+            "trackingUrl": "",
+            "labelUrl": ""
+          }
+        }
+      ],
+      "orderNumber": "ORD-318305",
+      "orderStatus": "confirmed",
+      "paymentMethod": "razorpay",
+      "paymentStatus": "paid",
+      "razorpayDetails": {
+        "orderId": "rzp_ord_1796482588070",
+        "paymentId": "rzp_pay_1796482588070",
+        "signature": "sandbox_verified_signature"
+      },
+      "shippingAddress": {
+        "fullName": "Rahul Sharma",
+        "phone": "+91 98765 43210",
+        "addressLine1": "Tech Park, Block A, Sector 135, Noida, Uttar Pradesh - 201304",
+        "city": "Noida",
+        "state": "Uttar Pradesh",
+        "pincode": "201309"
+      },
+      "shippingFee": 0,
+      "suborders": [
+        {
+          "suborderNumber": "AS-ORD-000107",
+          "storeId": "store_silks_001",
+          "storeCode": "AS",
+          "storeName": "Aaradhya Silks",
+          "itemCount": 2,
+          "subtotal": 11998,
+          "taxAmount": 599.9,
+          "shippingFee": 0,
+          "totalAmount": 12597.9,
+          "status": "pending",
+          "courier": "Blue Dart / Shiprocket Express",
+          "trackingNumber": "TRK-AS-276658",
+          "items": [
+            {
+              "product": "prod_as_003",
+              "variantId": null,
+              "name": "Banarasi Brocade Silk Saree with Zari Pallu",
+              "productId": "AS-000003",
+              "storeCode": "AS",
+              "storeName": "Aaradhya Silks",
+              "sku": "AS-000003-BLU-FS",
+              "barcode": "AS-000003-BLU-FS",
+              "price": 8999,
+              "mrp": 12999,
+              "quantity": 1,
+              "image": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=800&auto=format&fit=crop&q=80",
+              "vendor": null,
+              "vendorStatus": "pending",
+              "commissionAmount": 0,
+              "vendorEarning": 8999,
+              "shipment": {
+                "shiprocketOrderId": "",
+                "shiprocketShipmentId": "",
+                "awb": "",
+                "courierName": "Blue Dart / Shiprocket",
+                "status": "Order Placed",
+                "trackingUrl": "",
+                "labelUrl": ""
+              }
+            },
+            {
+              "product": "prod_as_004",
+              "variantId": null,
+              "name": "Men's Raw Silk Festive Kurta & Dhoti Set",
+              "productId": "AS-000004",
+              "storeCode": "AS",
+              "storeName": "Aaradhya Silks",
+              "sku": "AS-000004-GLD-L",
+              "barcode": "AS-000004-GLD-L",
+              "price": 2999,
+              "mrp": 4499,
+              "quantity": 1,
+              "image": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&auto=format&fit=crop&q=80",
+              "vendor": null,
+              "vendorStatus": "pending",
+              "commissionAmount": 0,
+              "vendorEarning": 2999,
+              "shipment": {
+                "shiprocketOrderId": "",
+                "shiprocketShipmentId": "",
+                "awb": "",
+                "courierName": "Blue Dart / Shiprocket",
+                "status": "Order Placed",
+                "trackingUrl": "",
+                "labelUrl": ""
+              }
+            }
+          ]
+        }
+      ],
+      "subtotal": 11998,
+      "taxAmount": 2159.64,
+      "timeline": [
+        {
+          "status": "Order Placed",
+          "timestamp": "2026-12-05T14:56:28.070Z",
+          "note": "Payment confirmed via RAZORPAY"
+        },
+        {
+          "status": "Order Confirmed",
+          "timestamp": "2026-12-05T14:56:28.070Z",
+          "note": "Generated 1 store suborders: AS-ORD-000107"
+        }
+      ],
+      "totalAmount": 14157.64,
+      "updatedAt": "2026-12-05T14:56:28.070Z"
     }
   ],
   "posBills": [
@@ -1750,6 +1927,38 @@
       "referenceType": "POSBill",
       "sku": "AS-000001-RED-FS",
       "updatedAt": "2026-11-23T15:58:23.159Z"
+    },
+    {
+      "_id": "sto_1796482588055_90272",
+      "createdAt": "2026-12-05T14:56:28.055Z",
+      "movementType": "online_sale",
+      "newStock": 21,
+      "notes": "Online checkout order ORD-318305",
+      "performedBy": "Super Admin (ShopMart)",
+      "previousStock": 22,
+      "product": "prod_as_004",
+      "productName": "Men's Raw Silk Festive Kurta & Dhoti Set",
+      "quantity": -1,
+      "referenceId": "ORD-318305",
+      "referenceType": "Order",
+      "sku": "AS-000004-GLD-L",
+      "updatedAt": "2026-12-05T14:56:28.055Z"
+    },
+    {
+      "_id": "sto_1796482588047_ln4rr",
+      "createdAt": "2026-12-05T14:56:28.048Z",
+      "movementType": "online_sale",
+      "newStock": 14,
+      "notes": "Online checkout order ORD-318305",
+      "performedBy": "Super Admin (ShopMart)",
+      "previousStock": 15,
+      "product": "prod_as_003",
+      "productName": "Banarasi Brocade Silk Saree with Zari Pallu",
+      "quantity": -1,
+      "referenceId": "ORD-318305",
+      "referenceType": "Order",
+      "sku": "AS-000003-BLU-FS",
+      "updatedAt": "2026-12-05T14:56:28.048Z"
     }
   ],
   "vendorPayouts": [
@@ -1785,12 +1994,12 @@
       "isActive": true,
       "logo": "/logo.jpeg",
       "name": "Aaradhya Silks",
-      "orderCounter": 107,
+      "orderCounter": 108,
       "pendingSettlement": 45200,
       "phone": "7997012655",
       "prefix": "AS",
       "totalRevenue": 1246320,
-      "updatedAt": "2026-12-01T03:04:37.465Z",
+      "updatedAt": "2026-12-05T14:56:28.060Z",
       "walletBalance": 328450
     },
     {
@@ -1820,13 +2029,13 @@
       "_id": "wal_silks_001",
       "balance": 367297.77,
       "isActive": true,
-      "pendingSettlement": 60948.95,
+      "pendingSettlement": 73546.84999999999,
       "storeCode": "AS",
       "storeId": "store_silks_001",
       "storeName": "Aaradhya Silks",
-      "totalEarned": 1300916.72,
+      "totalEarned": 1313514.6199999999,
       "totalWithdrawn": 872670,
-      "updatedAt": "2026-11-23T15:58:23.162Z"
+      "updatedAt": "2026-12-05T14:56:28.063Z"
     },
     {
       "_id": "wal_fabrics_002",
@@ -1950,6 +2159,20 @@
       "storeId": "store_silks_001",
       "type": "pos_sale",
       "updatedAt": "2026-11-23T15:58:23.165Z"
+    },
+    {
+      "_id": "wal_1796482588066_ttghd",
+      "amount": 12597.9,
+      "createdAt": "2026-12-05T14:56:28.066Z",
+      "description": "Order AS-ORD-000107 from parent ORD-318305",
+      "newBalance": 367297.77,
+      "previousBalance": 367297.77,
+      "referenceId": "AS-ORD-000107",
+      "status": "pending",
+      "storeCode": "AS",
+      "storeId": "store_silks_001",
+      "type": "order_credit",
+      "updatedAt": "2026-12-05T14:56:28.066Z"
     }
   ],
   "storePayouts": [

@@ -69,6 +69,11 @@ const ProductDetailPage = () => {
   const [pincode, setPincode] = useState('560001');
   const [pincodeChecked, setPincodeChecked] = useState(false);
 
+  useSeo({
+    title: product ? `${product.name} | AARADHYA - SILKS & FABRICS` : 'AARADHYA - SILKS & FABRICS',
+    description: product?.shortDescription || product?.description || 'Shop authentic handloom silk sarees and custom-cut fabrics at Aaradhya.',
+  });
+
   useEffect(() => {
     const fetchProduct = async () => {
       setLoading(true);
@@ -143,11 +148,6 @@ const ProductDetailPage = () => {
     product?.unit === 'mtrs' ||
     (product?.storeCode || '').toUpperCase() === 'AF' ||
     (product?.productId || '').startsWith('AF-');
-
-  useSeo({
-    title: product ? `${product.name} | AARADHYA - SILKS & FABRICS` : 'AARADHYA - SILKS & FABRICS',
-    description: product?.shortDescription || product?.description || 'Shop authentic handloom silk sarees and custom-cut fabrics at Aaradhya.',
-  });
 
   const handleAddToCart = () => {
     if (!user) {
